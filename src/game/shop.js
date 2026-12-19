@@ -67,6 +67,7 @@ export class ShopMethods {
     this.sfx('coin');
   }
 
+  // ---- wardrobe: { owned: {id: true}, wear: {head, body, face} } ----
   loadWardrobe() {
     let o = null;
     try { o = JSON.parse(window.localStorage.getItem('capyDuKy.wardrobe') || 'null'); } catch (e) {}
@@ -93,6 +94,7 @@ export class ShopMethods {
     this.setWardrobe(w);
   }
 
+  // outfits you may wear right now: owned ones, plus the free sneakers during roller skating
   canWear(id) { return !!(((this.state.wardrobe || {}).owned || {})[id]) || (this.eventKey() === 'patin' && (id === 'sneakerW' || id === 'sneakerB')) || (this.eventKey() === 'sleep' && id === 'nightcap'); }
 
   toggleWear(id) {

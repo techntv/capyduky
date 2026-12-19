@@ -1,7 +1,8 @@
 // The game, moved verbatim from the <script type="text/x-dc"> block of legacy/index.html (lines 1230-7489),
 // then split by topic: each src/game/<topic>.js holds a constructor section (install*, called here in the
-// original order) and/or methods (copied onto the prototype through MIXINS at the end of this file).
+// original order) and/or methods (copied onto the prototype by mixin() at the end of this file).
 import { DCLogic } from '../dc.js';
+import { mixin } from './mixin.js';
 import { installAccounts, AccountMethods } from './accounts.js';
 import { installSound, SoundMethods } from './sound.js';
 import { StorageMethods } from './storage.js';
@@ -78,7 +79,7 @@ class Component extends DCLogic {
       else if (k === 'ArrowDown' || k === 's' || k === 'S') this.ctl.down = false;
     };
     this.onBlur = () => { this.ctl.left = false; this.ctl.right = false; this.ctl.jump = false; this.ctl.down = false; };
-    // constructor locals the topic installers share (moved up from the Mukbang sections; only closures call them)
+    // constructor locals some installers use (moved up from the Mukbang sections; only closures call them)
     const mkSay = (vi, en, ok) => { this.mk.msg = this.L(vi, en); this.mk.msgOk = !!ok; };
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const shared = { mkSay, pick };
@@ -232,11 +233,6 @@ class Component extends DCLogic {
     };
   }
 
-  // browser storage can be blocked or wiped (some app previews, private windows): fall back to memory so the game still runs
-  // accounts are also kept online (db) when the game runs on the Claude link, so they survive cleared storage and other devices
-  // undefined = no online save here, null = no such account online
-  // copy this browser's current save into the signed-in account
-  // replace this browser's save with an account's save, then refresh everything on screen
   componentWillUnmount() {
     this.saveAccount();
     clearInterval(this._accT);
@@ -271,15 +267,9 @@ class Component extends DCLogic {
 
   maxLives() { return this.startLives() + 2; }
 
-  // ---- xu: one coin wallet for every game (kept between visits) ----
   // ---- Capy's birthday: candles (reset every year) ----
   candleSeason() { return this.eventKey() + '-' + new Date().getFullYear(); }
 
-  // ---- wardrobe: { owned: {id: true}, wear: {head, body, face} } ----
-  // ---- online: one named room per land
-  // what this player looks like, sent ~10 times a second while playing online
-  // outfits you may wear right now: owned ones, plus the free sneakers during roller skating
-  // ---- chiptune music (generated with Web Audio) ----
   loadMode() {
     try { const m = window.localStorage.getItem('capyDuKy.mode'); return m === 'mobile' || m === 'desktop' ? m : null; } catch (e) { return null; }
   }
@@ -471,6 +461,5 @@ class Component extends DCLogic {
   }
 }
 // methods kept in topic modules (src/game/*.js), attached as if they were written in the class body
-const MIXINS = [AccountMethods, SoundMethods, StorageMethods, I18nMethods, EventMethods, OnlineMethods, MergeMethods, ShopMethods];
-for (const M of MIXINS) for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(Component.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k));
+mixin(Component, AccountMethods, SoundMethods, StorageMethods, I18nMethods, EventMethods, OnlineMethods, MergeMethods, ShopMethods);
 export { Component };

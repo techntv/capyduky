@@ -32,6 +32,7 @@ export function installAccounts() {
 }
 
 export class AccountMethods {
+  // browser storage can be blocked or wiped (some app previews, private windows): fall back to memory so the game still runs
   lsSetup() {
     let ok = false;
     try { const ls = window.localStorage; ls.setItem('capyDuKy.__t', '1'); ok = ls.getItem('capyDuKy.__t') === '1'; ls.removeItem('capyDuKy.__t'); } catch (e) {}
@@ -43,6 +44,7 @@ export class AccountMethods {
     try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => mem }); } catch (e) {}
   }
 
+  // accounts are also kept online (db) when the game runs on the Claude link, so they survive cleared storage and other devices
   cloudDb() {
     if (!this._dbP) this._dbP = (async () => { try { return window.claude && typeof window.claude.use === 'function' ? await window.claude.use('db') : null; } catch (e) { return null; } })();
     return this._dbP;
@@ -50,6 +52,7 @@ export class AccountMethods {
 
   cloudPath(id) { let hex = ''; try { hex = Array.from(new TextEncoder().encode(id)).map((b) => b.toString(16).padStart(2, '0')).join(''); } catch (e) { hex = id.replace(/[^a-z0-9]/g, '_'); } return 'capyAccounts/a' + hex.slice(0, 180); }
 
+  // undefined = no online save here, null = no such account online
   async cloudGet(id) {
     const db = await this.cloudDb(); if (!db) return undefined;
     try {
@@ -79,6 +82,7 @@ export class AccountMethods {
 
   saveAccounts(a) { try { window.localStorage.setItem('capyDuKy.accounts', JSON.stringify(a)); } catch (e) {} }
 
+  // copy this browser's current save into the signed-in account
   saveAccount(force) {
     if (!this.account) return;
     const data = {};
@@ -96,6 +100,7 @@ export class AccountMethods {
     }
   }
 
+  // replace this browser's save with an account's save, then refresh everything on screen
   useData(data) {
     try {
       const ls = window.localStorage;

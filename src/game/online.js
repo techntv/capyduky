@@ -75,6 +75,7 @@ export function installOnline() {
 }
 
 export class OnlineMethods {
+  // ---- online: one named room per land
   enterLand(li) {
     if (!this.state.playOnline) { this.leaveLand(); return; }
     const name = 'capy-land-' + li;
@@ -100,6 +101,7 @@ export class OnlineMethods {
     if (this.state.onlineCount) this.setState({ onlineCount: 0 });
   }
 
+  // what this player looks like, sent ~10 times a second while playing online
   sendOnline(sc) {
     const r = this.online.land; if (!r || !sc || !sc.player) return;
     const now = performance.now(); if (now - this.online.sentAt < 100) return;

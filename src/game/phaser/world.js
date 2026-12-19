@@ -618,5 +618,5 @@ export function makeWorld() {
     LAYOUTS[li](api);
     return g;
   };
-  return { C, hex, LANDS, ET, ECHAR, cv, gfx, makeCommon, makeLand, W, H, TS, GROUND, LAYOUTS, buildGrid };
+  return { hex, LANDS, ET, ECHAR, cv, gfx, makeCommon, makeLand, W, H, TS, GROUND, buildGrid };
 }

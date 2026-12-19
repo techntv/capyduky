@@ -4,13 +4,14 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { installI18n } from '../src/game/i18n.js';
 import { StorageMethods } from '../src/game/storage.js';
+import { mixin } from '../src/game/mixin.js';
 import { browser, fakeStorage, gameAccounts } from './_browser.js';
 
 // a bare game object: the module's methods plus the setState the game gets from DCLogic
 function game(state = {}, ...mixins) {
-  const g = { state, setState(s) { Object.assign(this.state, s); } };
-  for (const M of mixins) for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') g[k] = M.prototype[k];
-  return g;
+  class G { setState(s) { Object.assign(this.state, s); } }
+  mixin(G, ...mixins);
+  return Object.assign(new G(), { state });
 }
 
 beforeEach(() => { globalThis.window = { localStorage: fakeStorage() }; });
@@ -50,6 +51,11 @@ test('unlocked lands and diamonds load within range and save on change', () => {
   assert.equal(g.loadXu(), 7);
   g.addXu(-50);
   assert.equal(g.state.xu, 0);
+});
+
+test('mixin refuses a method defined twice', () => {
+  class A { f() {} }
+  assert.throws(() => mixin(A, class { f() {} }), /A\.f is defined twice/);
 });
 
 test('hashPw and cloudPath (account code in its own vm browser)', async () => {

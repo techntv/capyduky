@@ -1,5 +1,6 @@
 // The Phaser scene for a land, moved verbatim from Component.boot(); create() is here, the other methods
 // are in level-actions.js and level-play.js and are copied onto the class as if written in its body.
+import { mixin } from '../mixin.js';
 import { levelActions } from './level-actions.js';
 import { levelPlay } from './level-play.js';
 
@@ -477,6 +478,6 @@ export function makeLevel(env) {
       cam.setRoundPixels(true);
     }
   }
-  for (const M of [levelActions(env), levelPlay(env)]) for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(Level.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k));
+  mixin(Level, levelActions(env), levelPlay(env));
   return Level;
 }

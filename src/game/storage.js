@@ -38,6 +38,7 @@ export class StorageMethods {
     // not stored: the wallet resets when the player leaves the game
   }
 
+  // ---- xu: one coin wallet for every game (kept between visits) ----
   loadXu() {
     try { const v = window.localStorage.getItem('capyDuKy.xu'); if (v !== null && v !== '') return Math.max(0, parseInt(v, 10) || 0); } catch (e) {}
     return 30;

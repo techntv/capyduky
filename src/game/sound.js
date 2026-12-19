@@ -30,6 +30,7 @@ export function installSound() {
 }
 
 export class SoundMethods {
+  // ---- chiptune music (generated with Web Audio) ----
   visibleTracks() {
     const ev = this.eventKey();
     return this.tracks.map((t, i) => i).filter((i) => !this.tracks[i].ev || this.tracks[i].ev === ev);
