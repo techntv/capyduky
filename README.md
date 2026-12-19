@@ -65,14 +65,7 @@ On claude.ai the shim does nothing (the real `window.claude` exists) and the acc
    npx vercel link
    ```
 2. In the Vercel dashboard → your project → **Storage / Marketplace**, add **Neon** (Postgres) and **Upstash for Redis**, both on their free plans, connected to all environments. They set `DATABASE_URL` and `REDIS_URL` (`POSTGRES_URL` / `KV_URL` also work).
-3. Create the table (safe to run again):
-   ```bash
-   npx vercel env pull .env.local
-   ```
-   ```bash
-   node --env-file=.env.local scripts/migrate.mjs
-   ```
-   If the Neon integration gives previews their own branch database, migrate that one too: pull with `--environment=preview`. Otherwise previews share production data.
+3. Nothing to run for the table: each server copy creates it on first use (`create table if not exists`). Vercel stores the connection strings as Sensitive, so `vercel env pull` only gives placeholders. `scripts/migrate.mjs` is there if you have a real `DATABASE_URL` from the Neon console.
 4. Preview, then production:
    ```bash
    npx vercel deploy
