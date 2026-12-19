@@ -1,0 +1,105 @@
+# Capybara Du Ký: self-hosted on Vercel
+
+The original Claude artifact game, served from Vercel with its online features (accounts, live players, tea-shop gifts, user-made games, comments) running on your own backend:
+
+- **Vercel Hobby**: hosts the static game (`public/`) and the functions in `api/`
+- **Neon Postgres**: stores the data (one `docs` table)
+- **Upstash Redis**: passes live traffic between server copies
+
+`public/claude-shim.js` stands in for claude.ai's `window.claude.use('db' | 'room')`, so the game code is unchanged.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `source/` | The original artifact files + `SHA256SUMS`. Never edit. |
+| `public/` | What gets served: the game + `claude-shim.js` |
+| `api/db.js`, `api/login.js`, `api/ws.js` | Vercel functions (data API, server-side login check, WebSocket rooms/gifts) |
+| `lib/` | Store (memory / Neon), bus (memory / Redis), rooms, validation, rate limits |
+| `dev/server.mjs` | Local server: same API + WebSocket on one port, in memory |
+| `test/` | `node:test` suite. Includes the real shim and the game's real login code against the dev server. |
+
+## Local development (no accounts needed)
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+Open http://localhost:3000. Data lives in memory and resets on restart. Don't open `public/index.html` straight from Finder (`file://`): the online features need the server. If port 3000 is taken, run `PORT=3001 npm run dev`.
+
+```bash
+npm test
+```
+
+## Frozen game check
+
+```bash
+cd source && shasum -a 256 -c SHA256SUMS && cd ..
+```
+
+```bash
+diff source/index.html public/index.html
+```
+
+```bash
+cmp source/support.js public/support.js
+```
+
+The diff must show only:
+1. the `<script src="./claude-shim.js">` tag
+2. the account hunk: `cloudGet` returns `{exists:true}` when the shim is present, and `doAuth` asks `/api/login` to check the password
+
+On claude.ai the shim does nothing (the real `window.claude` exists) and the account hunk falls back to the original code, so the same `index.html` still works there.
+
+## Deploy
+
+1. Log in and link the project:
+   ```bash
+   npx vercel login
+   ```
+   ```bash
+   npx vercel link
+   ```
+2. In the Vercel dashboard → your project → **Storage / Marketplace**, add **Neon** (Postgres) and **Upstash for Redis**, both on their free plans, connected to all environments. They set `DATABASE_URL` and `REDIS_URL` (`POSTGRES_URL` / `KV_URL` also work).
+3. Create the table (safe to run again):
+   ```bash
+   npx vercel env pull .env.local
+   ```
+   ```bash
+   node --env-file=.env.local scripts/migrate.mjs
+   ```
+   If the Neon integration gives previews their own branch database, migrate that one too: pull with `--environment=preview`. Otherwise previews share production data.
+4. Preview, then production:
+   ```bash
+   npx vercel deploy
+   ```
+   ```bash
+   npx vercel deploy --prod
+   ```
+5. Custom domain: Vercel dashboard → project → **Settings → Domains → Add**. Then set the DNS records it shows at your registrar (an `A` record for the apex domain, or a `CNAME` to `cname.vercel-dns.com` for a subdomain). HTTPS is automatic.
+
+## Limits of the free setup (read before sharing the link)
+
+- **Personal use only.** Vercel Hobby is for non-commercial projects. Move to Pro before earning money from the game (ads, paid items, a company project).
+- **Live connections reset every ≤300 s** (the Hobby function limit). The shim reconnects quietly and players keep their place. During a reset other players still see you for 10 s.
+- **Memory quota.** An open socket keeps a function running, and that counts toward Hobby's 360 GB-hrs/month. Over the quota, Vercel pauses the feature for 30 days. The shim closes the socket after a tab has been hidden for 60 s.
+- **Upstash free quota** (about 500K commands/month). On one server copy it's only used for room membership (~1.1K commands per room-hour). Cross-copy traffic is sent only when something changes.
+- **Separate worlds.** Accounts and players on this site are separate from the claude.ai link (and any Netlify copy).
+
+## Known risks / follow-ups
+
+- **Account saves are trusted.** The server checks passwords on login and never sends the hash to a browser, but any browser can still overwrite an account's save data. A follow-up could add login tokens.
+- **Secret codes, including `ADMIN`, are in the game's JavaScript**, so anyone can read them. A follow-up could move code redemption to the server.
+- **A second tab** of the same browser counts as a separate player.
+- **Rate limits are per server copy** (writes 60/min, logins 10/min); gift limits (10/min per IP) are shared through Redis.
+- **Console noise.** About 140 `404`s and SVG attribute errors come from the original template's `{{ … }}` placeholders, which the browser fetches before the game fills them in. Same as on claude.ai; harmless.
+
+## Backup
+
+```bash
+pg_dump "$DATABASE_URL" > capy-backup.sql
+```
