@@ -1,0 +1,21 @@
+{
+  "name": "SaveFix5a03k0",
+  "record": {
+    "name": "SaveFix5a03k0",
+    "h": "db864c3a26b5cbe65dbf8b7cc34210e59714511bb8e012f00e165ca2450a1279",
+    "data": {
+      "capyDuKy.lang": "en",
+      "capyDuKy.unlocked": "3",
+      "capyDuKy.xu": "4321",
+      "capyDuKy.wallet": "77"
+    },
+    "created": 1797645600806,
+    "savedAt": 1797645600868
+  },
+  "restored": {
+    "capyDuKy.lang": "en",
+    "capyDuKy.unlocked": "3",
+    "capyDuKy.xu": "4321",
+    "capyDuKy.wallet": null
+  }
+}

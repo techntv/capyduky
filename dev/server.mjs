@@ -1,7 +1,7 @@
-// Local dev: static public/ + /api/db + /api/login + WebSocket /api/ws on one port, in-memory store unless env vars are set.
+// Local dev: static files (public/ by default) + /api/db + /api/login + WebSocket /api/ws on one port, in-memory store unless env vars are set.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { route } from '../lib/http.js';
@@ -10,11 +10,17 @@ import { attachWs } from '../lib/ws-handler.js';
 import { createRooms } from '../lib/rooms.js';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
+const VERCEL_JSON = fileURLToPath(new URL('../vercel.json', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json' };
-// same security headers as production (the catch-all rule in vercel.json), so local testing hits the same CSP
-const SECURITY = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8')).headers.find((h) => h.source === '/(.*)')?.headers || [];
+// the catch-all header rule from a vercel.json, so local testing hits the same CSP as that deployment
+async function securityHeaders(file) {
+  return JSON.parse(await readFile(file, 'utf8')).headers?.find((h) => h.source === '/(.*)')?.headers || [];
+}
 
-export async function startDev({ port = 0, store, bus, roomOpts = {}, tickMs } = {}) {
+// root: folder to serve; headersFile: the vercel.json whose headers it gets (the reference build keeps its own)
+export async function startDev({ port = 0, store, bus, roomOpts = {}, tickMs, root = PUBLIC, headersFile = VERCEL_JSON } = {}) {
+  const ROOT = resolve(root) + sep;
+  const SECURITY = await securityHeaders(headersFile);
   if (!store || !bus) {
     const env = await import('../lib/env.js');
     store ||= env.store; bus ||= env.bus;
@@ -27,8 +33,8 @@ export async function startDev({ port = 0, store, bus, roomOpts = {}, tickMs } =
     for (const h of SECURITY) res.setHeader(h.key, h.value);
     if (path === '/api/db') return db(req, res);
     if (path === '/api/login') return login(req, res);
-    const file = normalize(join(PUBLIC, path === '/' ? 'index.html' : path));
-    if (!file.startsWith(PUBLIC)) { res.statusCode = 403; return res.end(); }
+    const file = normalize(join(ROOT, path === '/' ? 'index.html' : path));
+    if (!file.startsWith(ROOT)) { res.statusCode = 403; return res.end(); }
     try {
       const body = await readFile(file);
       res.setHeader('content-type', TYPES[extname(file)] || 'application/octet-stream');
@@ -43,12 +49,14 @@ export async function startDev({ port = 0, store, bus, roomOpts = {}, tickMs } =
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const want = Number(process.env.PORT) || 3000;
+  const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
+  const root = arg('--root'), headersFile = arg('--headers') || (root ? join(root, 'vercel.json') : undefined);
   try {
-    const { port } = await startDev({ port: want });
+    const { port } = await startDev({ port: want, ...(root && { root }), ...(headersFile && { headersFile }) });
     console.log(`Capybara Du Ký dev server: http://localhost:${port}`);
   } catch (e) {
     if (e.code !== 'EADDRINUSE') throw e;
-    console.error(`Port ${want} is already in use. Stop the other server, or run: PORT=${want + 1} npm run dev`);
+    console.error(`Port ${want} is already in use. Stop the other server, or run: PORT=${want + 1} pnpm dev`);
     process.exit(1);
   }
 }

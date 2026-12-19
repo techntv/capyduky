@@ -4,3 +4,10 @@ node_modules
 .DS_Store
 .omc/state/
 .omc/project-memory.json
+dist/
+.reference/
+test-results/
+playwright-report/
+tests-e2e/.smoke-last.json
+.omc/prd.json
+.omc/notepads/

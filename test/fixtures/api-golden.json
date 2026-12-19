@@ -1,0 +1,230 @@
+{
+  "docs: get missing doc": {
+    "status": 200,
+    "body": "{\"exists\":false,\"id\":\"none\",\"data\":null}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: set shop": {
+    "status": 200,
+    "body": "{}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: get shop": {
+    "status": 200,
+    "body": "{\"exists\":true,\"id\":\"s1\",\"data\":{\"name\":\"shop\",\"t\":3}}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: update game stats": {
+    "status": 200,
+    "body": "{}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: add comment": {
+    "status": 200,
+    "body": "{\"id\":\"<id>\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: query comments": {
+    "status": 200,
+    "body": "{\"docs\":[{\"id\":\"<id>\",\"data\":{\"gid\":\"g1\",\"text\":\"hi\",\"t\":1}}]}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: query shops": {
+    "status": 200,
+    "body": "{\"docs\":[{\"id\":\"s1\",\"data\":{\"name\":\"shop\",\"t\":3}}]}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: add gift": {
+    "status": 200,
+    "body": "{\"id\":\"<id>\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: bad gift amount": {
+    "status": 400,
+    "body": "{\"error\":\"bad gift\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: gift set refused": {
+    "status": 400,
+    "body": "{\"error\":\"gifts are add-only\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: delete gift": {
+    "status": 200,
+    "body": "{}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: bad op": {
+    "status": 400,
+    "body": "{\"error\":\"bad op\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: bad collection": {
+    "status": 400,
+    "body": "{\"error\":\"bad collection\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: comment too long": {
+    "status": 400,
+    "body": "{\"error\":\"bad comment\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "docs: bad where": {
+    "status": 400,
+    "body": "{\"error\":\"bad where\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: create account": {
+    "status": 200,
+    "body": "{}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: get account (no hash)": {
+    "status": 200,
+    "body": "{\"exists\":true,\"id\":\"avictim\",\"data\":{\"name\":\"Victim\",\"data\":{\"xu\":\"5\"},\"savedAt\":1}}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: autosave with hash": {
+    "status": 200,
+    "body": "{}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: takeover set": {
+    "status": 403,
+    "body": "{\"error\":\"wrong account key\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: takeover update": {
+    "status": 403,
+    "body": "{\"error\":\"wrong account key\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: delete account": {
+    "status": 403,
+    "body": "{\"error\":\"not allowed\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: delete shop": {
+    "status": 403,
+    "body": "{\"error\":\"not allowed\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: list accounts": {
+    "status": 403,
+    "body": "{\"error\":\"not allowed\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: login right": {
+    "status": 200,
+    "body": "{\"ok\":true,\"matched\":\"h\",\"rec\":{\"name\":\"Victim\",\"data\":{\"xu\":\"6\"},\"savedAt\":2}}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: login wrong": {
+    "status": 200,
+    "body": "{\"ok\":false}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "accounts: login bad path": {
+    "status": 400,
+    "body": "{\"error\":\"bad path\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "bodies: bad json": {
+    "status": 400,
+    "body": "{\"error\":\"bad json\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "bodies: too big": {
+    "status": 413,
+    "body": "{\"error\":\"too big\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "bodies: data over 64KB": {
+    "status": 413,
+    "body": "{\"error\":\"too big\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "bodies: empty body": {
+    "status": 400,
+    "body": "{\"error\":\"bad op\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "bodies: text/plain body": {
+    "status": 200,
+    "body": "{\"exists\":false,\"id\":\"a\",\"data\":null}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "bodies: scalar json": {
+    "status": 400,
+    "body": "{\"error\":\"bad op\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "bodies: GET db": {
+    "status": 405,
+    "body": "{\"error\":\"POST only\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "bodies: GET login": {
+    "status": 405,
+    "body": "{\"error\":\"POST only\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "bodies: login empty body": {
+    "status": 400,
+    "body": "{\"error\":\"bad path\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "loginLimit: 11 logins": {
+    "status": 429,
+    "body": "{\"error\":\"too many tries\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "giftLimit: 11 gifts": {
+    "status": 429,
+    "body": "{\"error\":\"too many gifts\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  },
+  "writeFlood: 241 writes": {
+    "status": 429,
+    "body": "{\"error\":\"too many writes\"}",
+    "contentType": "application/json",
+    "cacheControl": "no-store"
+  }
+}

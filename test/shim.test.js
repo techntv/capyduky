@@ -1,4 +1,4 @@
-import { test, before, after } from 'node:test';
+import { test, beforeAll as before, afterAll as after } from 'vitest';
 import assert from 'node:assert/strict';
 import { startDev } from '../dev/server.mjs';
 import { memoryStore } from '../lib/store.js';

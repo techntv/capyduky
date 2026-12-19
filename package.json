@@ -2,15 +2,27 @@
   "name": "capybara-du-ky",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "node dev/server.mjs",
-    "test": "node --test",
+    "build": "node -e \"console.log('no build step until phase 1: static files are served from public/')\"",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:update": "playwright test --update-snapshots",
+    "smoke": "playwright test tests-e2e/smoke.spec.js",
+    "ref:build": "node scripts/ref-build.mjs",
     "migrate": "node scripts/migrate.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",
     "ioredis": "^5.4.1",
     "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "vitest": "5.1.2"
   }
 }

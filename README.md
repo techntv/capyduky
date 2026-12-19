@@ -22,17 +22,17 @@ The original Claude artifact game, served from Vercel with its online features (
 ## Local development (no accounts needed)
 
 ```bash
-npm install
+pnpm install
 ```
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
-Open http://localhost:3000. Data lives in memory and resets on restart. Don't open `public/index.html` straight from Finder (`file://`): the online features need the server. If port 3000 is taken, run `PORT=3001 npm run dev`.
+Open http://localhost:3000. Data lives in memory and resets on restart. Don't open `public/index.html` straight from Finder (`file://`): the online features need the server. If port 3000 is taken, run `PORT=3001 pnpm dev`.
 
 ```bash
-npm test
+pnpm test
 ```
 
 ## Frozen game check
@@ -59,19 +59,19 @@ On claude.ai the shim does nothing (the real `window.claude` exists) and the acc
 
 1. Log in and link the project:
    ```bash
-   npx vercel login
+   pnpm dlx vercel login
    ```
    ```bash
-   npx vercel link
+   pnpm dlx vercel link
    ```
 2. In the Vercel dashboard → your project → **Storage / Marketplace**, add **Neon** (Postgres) and **Upstash for Redis**, both on their free plans, connected to all environments. They set `DATABASE_URL` and `REDIS_URL` (`POSTGRES_URL` / `KV_URL` also work).
 3. Nothing to run for the table: each server copy creates it on first use (`create table if not exists`). Vercel stores the connection strings as Sensitive, so `vercel env pull` only gives placeholders. `scripts/migrate.mjs` is there if you have a real `DATABASE_URL` from the Neon console.
 4. Preview, then production:
    ```bash
-   npx vercel deploy
+   pnpm dlx vercel deploy
    ```
    ```bash
-   npx vercel deploy --prod
+   pnpm dlx vercel deploy --prod
    ```
 5. Custom domain: Vercel dashboard → project → **Settings → Domains → Add**. Then set the DNS records it shows at your registrar (an `A` record for the apex domain, or a `CNAME` to `cname.vercel-dns.com` for a subdomain). HTTPS is automatic.
 
@@ -85,7 +85,7 @@ On claude.ai the shim does nothing (the real `window.claude` exists) and the acc
 
 ## Security headers
 
-`vercel.json` sends a Content-Security-Policy, `X-Content-Type-Options: nosniff` and a Referrer-Policy on every response. `npm run dev` sends the same headers.
+`vercel.json` sends a Content-Security-Policy, `X-Content-Type-Options: nosniff` and a Referrer-Policy on every response. `pnpm dev` sends the same headers.
 
 - **Scripts:** only this site, cdnjs and jsdelivr (Phaser, three.js, React, Babel). `'unsafe-eval'` is required because the x-dc runtime compiles the game with `new Function` and Babel compiles at runtime, so the CSP limits where code comes from, not what runs once loaded.
 - **Inline code:** the one inline script (the phone-scaling helper) is allowed by hash. So is React's event-support check (`onX="return;"`, via `'unsafe-hashes'`).
