@@ -14,8 +14,8 @@ test('doc get/set/update/delete', async () => {
   await handleDb({ op: 'set', path: 'tyShops/a', data: { n: 1, t: 5 } }, c);
   await handleDb({ op: 'update', path: 'tyShops/a', data: { likes: 2 } }, c);
   assert.deepEqual((await handleDb({ op: 'get', path: 'tyShops/a' }, c)).data, { n: 1, t: 5, likes: 2 });
-  await handleDb({ op: 'delete', path: 'tyShops/a' }, c);
-  assert.equal((await handleDb({ op: 'get', path: 'tyShops/a' }, c)).exists, false);
+  await handleDb({ op: 'delete', path: 'tyGifts/a' }, c); // the only delete the game does
+  await rejects(handleDb({ op: 'delete', path: 'tyShops/a' }, c), 403);
 });
 
 test('query: where ==, orderBy t desc, limit (the shapes the game uses)', async () => {
@@ -26,18 +26,34 @@ test('query: where ==, orderBy t desc, limit (the shapes the game uses)', async 
   assert.equal((await handleDb({ op: 'query', coll: 'stComments', query: {} }, c)).docs.length, 4);
 });
 
-test('account hash never leaves the server, and a save without h keeps it', async () => {
+test('account hash never leaves the server, and saves carrying it go through', async () => {
   const c = ctx();
   await handleDb({ op: 'set', path: 'capyAccounts/abc', data: { name: 'A', h: 'H1', data: {}, savedAt: 1 } }, c);
   const got = await handleDb({ op: 'get', path: 'capyAccounts/abc' }, c);
   assert.equal(got.exists, true); assert.equal('h' in got.data, false);
-  assert.equal('h' in (await handleDb({ op: 'query', coll: 'capyAccounts' }, c)).docs[0].data, false);
-  await handleDb({ op: 'set', path: 'capyAccounts/abc', data: { name: 'A', data: { x: 1 }, savedAt: 2 } }, c);
-  await handleDb({ op: 'update', path: 'capyAccounts/abc', data: { savedAt: 3 } }, c);
+  await handleDb({ op: 'set', path: 'capyAccounts/abc', data: { name: 'A', h: 'H1', data: { x: 1 }, savedAt: 2 } }, c); // the game's autosave shape
+  await handleDb({ op: 'update', path: 'capyAccounts/abc', data: { h: 'H1', savedAt: 3 } }, c);
   assert.equal((await c.store.get('capyAccounts', 'abc')).h, 'H1');
   assert.deepEqual(await handleLogin({ path: 'capyAccounts/abc', h: 'nope', hRaw: 'H1' }, c), { ok: true, matched: 'hRaw', rec: { name: 'A', data: { x: 1 }, savedAt: 3 } });
   assert.deepEqual(await handleLogin({ path: 'capyAccounts/abc', h: 'bad', hRaw: 'bad' }, c), { ok: false });
   assert.deepEqual(await handleLogin({ path: 'capyAccounts/none', h: 'H1', hRaw: 'H1' }, c), { ok: false });
+});
+
+test('audit: no account takeover, no deletes beyond gifts, no account listing', async () => {
+  const c = ctx(), path = 'capyAccounts/avictim';
+  await handleDb({ op: 'set', path, data: { name: 'Victim', h: 'REAL', data: { xu: '5000' } } }, c);
+  // overwrite the hash, wipe the save, or patch the hash: all refused
+  await rejects(handleDb({ op: 'set', path, data: { name: 'Victim', h: 'ATTACKER', data: {} } }, c), 403);
+  await rejects(handleDb({ op: 'set', path, data: { name: 'Victim', data: {} } }, c), 403);
+  await rejects(handleDb({ op: 'update', path, data: { h: 'ATTACKER' } }, c), 403);
+  await rejects(handleDb({ op: 'update', path, data: { data: {} } }, c), 403);
+  assert.equal((await handleLogin({ path, h: 'ATTACKER', hRaw: 'ATTACKER' }, c)).ok, false);
+  assert.deepEqual((await handleLogin({ path, h: 'REAL', hRaw: 'x' }, c)).rec.data, { xu: '5000' });
+  for (const p of [path, 'tyShops/s', 'stGames/g', 'stComments/c']) await rejects(handleDb({ op: 'delete', path: p }, c), 403);
+  await rejects(handleDb({ op: 'query', coll: 'capyAccounts', query: {} }, c), 403);
+  // a brand-new account can still be created with any hash
+  await handleDb({ op: 'set', path: 'capyAccounts/anew', data: { name: 'New', h: 'N1', data: {} } }, c);
+  assert.equal((await c.store.get('capyAccounts', 'anew')).h, 'N1');
 });
 
 test('gifts: whitelisted amounts, add-only, pushed to the receiver', async () => {
@@ -64,9 +80,9 @@ test('validation rejects bad input', async () => {
 });
 
 test('rate limits trip: writes, gifts, logins', async () => {
-  const c = ctx();
-  for (let i = 0; i < 60; i++) await handleDb({ op: 'set', path: 'tyShops/a', data: { i } }, c);
-  await rejects(handleDb({ op: 'set', path: 'tyShops/a', data: {} }, c), 429);
+  const c = ctx(); // per IP: changing the x-client header no longer resets the count
+  for (let i = 0; i < 240; i++) await handleDb({ op: 'set', path: 'tyShops/a', data: { i } }, { ...c, key: 'rotating' + i });
+  await rejects(handleDb({ op: 'set', path: 'tyShops/a', data: {} }, { ...c, key: 'fresh' }), 429);
   const g = ctx();
   for (let i = 0; i < 10; i++) await handleDb({ op: 'add', coll: 'tyGifts', data: { to: 'b', amt: 100 } }, { ...g, key: 'g' + i });
   await rejects(handleDb({ op: 'add', coll: 'tyGifts', data: { to: 'b', amt: 100 } }, { ...g, key: 'gx' }), 429);

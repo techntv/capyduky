@@ -97,10 +97,12 @@ If you change `public/index.html`'s inline script, update its `sha256-…` hash 
 
 ## Known risks / follow-ups
 
-- **Account saves are trusted.** The server checks passwords on login and never sends the hash to a browser, but any browser can still overwrite an account's save data. A follow-up could add login tokens.
+- **Accounts are protected by their hash.** An existing account can only be overwritten by a request that carries its stored password hash (the game's autosave always does), the hash is never sent to a browser, accounts can't be listed, and nothing but received gifts can be deleted. The hash is a single SHA-256 and works as the password itself, so keep the database private.
+- **Shops and user-made games are shared.** Anyone can overwrite a shop or a game's stats, as on claude.ai. Fixing that needs per-player ownership.
 - **Secret codes, including `ADMIN`, are in the game's JavaScript**, so anyone can read them. A follow-up could move code redemption to the server.
 - **A second tab** of the same browser counts as a separate player.
-- **Rate limits are per server copy** (writes 60/min, logins 10/min); gift limits (10/min per IP) are shared through Redis.
+- **Rate limits are per server copy** (writes 240/min per IP, logins 10/min per IP and account); gift limits (10/min per IP) are shared through Redis.
+- **Open sockets cost function time.** Someone opening many WebSockets could use up Hobby's monthly quota. A Vercel Firewall rate-limit rule on `/api/ws` would cap that.
 - **Console noise.** About 140 `404`s and SVG attribute errors come from the original template's `{{ … }}` placeholders, which the browser fetches before the game fills them in. Same as on claude.ai; harmless.
 
 ## Backup
