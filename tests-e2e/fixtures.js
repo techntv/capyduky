@@ -36,6 +36,8 @@ export const test = base.extend({
     expect(csp.filter((c) => !c.startsWith('script-src-attr')), 'CSP violations: ' + csp.join(', ')).toEqual([]);
     expect(csp.length, 'unexpected script-src-attr reports: ' + csp.join(', ')).toBeLessThanOrEqual(KNOWN_CSP);
     expect(w.errors, 'page errors').toEqual([]);
+    // from phase 1 the build loads nothing from cdnjs/jsdelivr (the reference still does)
+    if ((process.env.TARGET || 'dist') !== 'ref') expect(w.cdnHits, 'CDN script requests').toEqual([]);
   },
 });
 export { expect };

@@ -1,14 +1,8 @@
 // Gameplay and online flows, checked by state (HUD text, WebSocket presence frames, saved progress),
 // because headless canvas pixels are not deterministic (spec amendment 4).
 import { test, expect, preparePage } from './fixtures.js';
-import { openGame, createAccount, signIn, toMenu } from './helpers.js';
+import { openGame, createAccount, signIn, toMenu, enterLand } from './helpers.js';
 
-// the land screen opens either on the "5 fairy lands" intro (Start) or straight on the land (Enter land)
-async function enterLand(p) {
-  await p.getByRole('button', { name: /^Enter land$|^Start$/ }).filter({ visible: true }).first().click();
-  const enter = p.getByRole('button', { name: /^Enter land$/ }).filter({ visible: true });
-  if (await enter.count()) await enter.first().click();
-}
 
 const presenceFrames = (page) => {
   const frames = [];

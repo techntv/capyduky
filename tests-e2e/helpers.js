@@ -47,3 +47,10 @@ export async function toMenu(page, name) {
   await expect(page.getByRole('button', { name: /Play/ }).first()).toBeVisible();
   return name;
 }
+
+// the land screen opens either on the "5 fairy lands" intro (Start) or straight on the land (Enter land)
+export async function enterLand(p) {
+  await p.getByRole('button', { name: /^Enter land$|^Start$/ }).filter({ visible: true }).first().click();
+  const enter = p.getByRole('button', { name: /^Enter land$/ }).filter({ visible: true });
+  if (await enter.count()) await enter.first().click();
+}

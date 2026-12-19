@@ -1,10 +1,10 @@
 // Test helper: a fake "browser" (vm context) that runs the real claude-shim.js, optionally plus the game's
-// real account methods pulled out of public/index.html. Timers run `speed` times faster.
+// real account methods pulled out of legacy/index.html. Timers run `speed` times faster.
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const SHIM = readFileSync(new URL('../public/claude-shim.js', import.meta.url), 'utf8');
-const GAME = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const GAME = readFileSync(new URL('../legacy/index.html', import.meta.url), 'utf8');
 
 function method(name) {
   const start = GAME.search(new RegExp('\\n  (async )?' + name + '\\('));

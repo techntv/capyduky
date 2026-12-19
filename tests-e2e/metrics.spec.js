@@ -11,13 +11,15 @@ async function measure(browser) {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
   await preparePage(page);
-  let bytes = 0;
-  page.on('response', async (r) => { try { bytes += (await r.body()).length; } catch {} });
+  let bytes = 0; const pending = [];
+  // count every finished response's body, and wait for all of them (HAR-replayed bodies arrive late)
+  page.on('requestfinished', (req) => pending.push(req.response().then((r) => r.body()).then((b) => { bytes += b.length; }, () => {})));
   const t0 = Date.now();
   await page.goto('/');
   await expect(page.getByRole('button', { name: /Create a new account/ })).toBeVisible({ timeout: 20000 });
   const ms = Date.now() - t0;
-  await page.waitForTimeout(300); // let in-flight bodies finish counting
+  await page.waitForTimeout(300);
+  await Promise.all(pending);
   await ctx.close();
   return { bytes, ms };
 }
