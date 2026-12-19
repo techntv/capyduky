@@ -14,10 +14,11 @@ The original Claude artifact game, served from Vercel with its online features (
 |---|---|
 | `source/` | The original artifact files + `SHA256SUMS`. Never edit. |
 | `public/` | What gets served: the game + `claude-shim.js` |
-| `api/db.js`, `api/login.js`, `api/ws.js` | Vercel functions (data API, server-side login check, WebSocket rooms/gifts) |
-| `lib/` | Store (memory / Neon), bus (memory / Redis), rooms, validation, rate limits |
+| `api/rest.js`, `api/ws.js` | Vercel functions: the Express + helmet API (`/api/db`, `/api/login`, routed by `vercel.json` rewrites) and the WebSocket rooms/gifts |
+| `lib/` | Express app (`app.js`), store (memory / Neon), bus (memory / Redis), rooms, validation, rate limits |
 | `dev/server.mjs` | Local server: same API + WebSocket on one port, in memory |
-| `test/` | `node:test` suite. Includes the real shim and the game's real login code against the dev server. |
+| `test/` | Vitest suite (`pnpm test`): API golden responses, the real shim and the game's real login code against the dev server |
+| `tests-e2e/` | Playwright parity suite (`pnpm e2e`) against `.reference/` (`pnpm ref:build`), and the read-only `pnpm smoke` for deployments |
 
 ## Local development (no accounts needed)
 

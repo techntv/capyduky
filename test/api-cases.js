@@ -61,19 +61,27 @@ async function send(base, method, path, type, body) {
   return { status: r.status, body: norm(await r.text()), contentType: r.headers.get('content-type'), cacheControl: r.headers.get('cache-control') };
 }
 
-export async function runAll() {
+// default target: a real dev server over HTTP. makeTarget() can return another { send, close } (e.g. supertest).
+async function devTarget() {
+  const dev = await startDev({ store: memoryStore(), bus: memoryBus() });
+  const base = 'http://localhost:' + dev.port;
+  return { send: (...a) => send(base, ...a), close: () => dev.close() };
+}
+
+export async function runAll(makeTarget = devTarget) {
   const out = {};
   for (const [group, cases] of Object.entries(GROUPS)) {
-    const dev = await startDev({ store: memoryStore(), bus: memoryBus() });
-    const base = 'http://localhost:' + dev.port;
+    const target = await makeTarget(); // fresh store and bus per group
     try {
       for (const [name, method, path, type, body, n] of cases) {
         if (method === 'FLOOD') { // only the last answer matters: the one past the limit
-          let last; for (let i = 0; i < n; i++) last = await send(base, 'POST', path, type, body);
+          let last; for (let i = 0; i < n; i++) last = await target.send('POST', path, type, body);
           out[`${group}: ${name}`] = last;
-        } else out[`${group}: ${name}`] = await send(base, method, path, type, body);
+        } else out[`${group}: ${name}`] = await target.send(method, path, type, body);
       }
-    } finally { await dev.close(); }
+    } finally { await target.close(); }
   }
   return out;
 }
+
+export const normalize = norm;

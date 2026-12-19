@@ -1,11 +1,10 @@
-// Local dev: static files (public/ by default) + /api/db + /api/login + WebSocket /api/ws on one port, in-memory store unless env vars are set.
+// Local dev: static files (public/ by default) + the Express API (/api/db + /api/login + WebSocket /api/ws on one port, in-memory store unless env vars are set.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { route } from '../lib/http.js';
-import { handleDb, handleLogin } from '../lib/api.js';
+import { createApp } from '../lib/app.js';
 import { attachWs } from '../lib/ws-handler.js';
 import { createRooms } from '../lib/rooms.js';
 
@@ -26,13 +25,11 @@ export async function startDev({ port = 0, store, bus, roomOpts = {}, tickMs, ro
     store ||= env.store; bus ||= env.bus;
   }
   const rooms = createRooms({ bus, ...roomOpts });
-  const deps = () => ({ store, bus });
-  const db = route(handleDb, deps), login = route(handleLogin, deps);
+  const api = createApp({ store, bus });
   const server = http.createServer(async (req, res) => {
     const path = new URL(req.url, 'http://x').pathname;
     for (const h of SECURITY) res.setHeader(h.key, h.value);
-    if (path === '/api/db') return db(req, res);
-    if (path === '/api/login') return login(req, res);
+    if (path === '/api/db' || path === '/api/login') return api(req, res);
     const file = normalize(join(ROOT, path === '/' ? 'index.html' : path));
     if (!file.startsWith(ROOT)) { res.statusCode = 403; return res.end(); }
     try {
