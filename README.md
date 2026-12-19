@@ -2,7 +2,7 @@
 
 The original Claude artifact game, served from Vercel with its online features (accounts, live players, tea-shop gifts, user-made games, comments) running on your own backend:
 
-- **Vercel Hobby**: hosts the static game (`public/`) and the functions in `api/`
+- **Vercel Hobby**: hosts the Vite-built game (`dist/`) and the functions in `api/`
 - **Neon Postgres**: stores the data (one `docs` table)
 - **Upstash Redis**: passes live traffic between server copies
 
@@ -13,7 +13,9 @@ The original Claude artifact game, served from Vercel with its online features (
 | Path | What |
 |---|---|
 | `source/` | The original artifact files + `SHA256SUMS`. Never edit. |
-| `public/` | What gets served: the game + `claude-shim.js` |
+| `legacy/index.html` | The frozen page (the original plus the shim and account hunks). `scripts/xdc-to-jsx.mjs` generates `src/game/view.jsx` and `public/game.css` from its `<x-dc>` template |
+| `index.html`, `src/` | The game: `src/game/Component.js` (game class, verbatim), `src/game/view.jsx` (generated screens), `src/dc.js` (the state host it ran on, ported to React) |
+| `public/` | Copied as-is into the build: `claude-shim.js` and the CSS |
 | `api/rest.js`, `api/ws.js` | Vercel functions: the Express + helmet API (`/api/db`, `/api/login`, routed by `vercel.json` rewrites) and the WebSocket rooms/gifts |
 | `lib/` | Express app (`app.js`), store (memory / Neon), bus (memory / Redis), rooms, validation, rate limits |
 | `dev/server.mjs` | Local server: same API + WebSocket on one port, in memory |
@@ -30,7 +32,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:3000. Data lives in memory and resets on restart. Don't open `public/index.html` straight from Finder (`file://`): the online features need the server. If port 3000 is taken, run `PORT=3001 pnpm dev`.
+Open http://localhost:3000. Data lives in memory and resets on restart. `pnpm dev` runs Vite with the API behind it; the online features need that server. If port 3000 is taken, run `PORT=3001 pnpm dev`.
 
 ```bash
 pnpm test
@@ -43,18 +45,14 @@ cd source && shasum -a 256 -c SHA256SUMS && cd ..
 ```
 
 ```bash
-diff source/index.html public/index.html
-```
-
-```bash
-cmp source/support.js public/support.js
+diff source/index.html legacy/index.html
 ```
 
 The diff must show only:
 1. the `<script src="./claude-shim.js">` tag
 2. the account hunk: `cloudGet` returns `{exists:true}` when the shim is present, and `doAuth` asks `/api/login` to check the password
 
-On claude.ai the shim does nothing (the real `window.claude` exists) and the account hunk falls back to the original code, so the same `index.html` still works there.
+On claude.ai the shim does nothing (the real `window.claude` exists) and the account hunk falls back to the original code, so `legacy/index.html` still works there. The built site no longer uses `source/support.js` (the x-dc runtime); the tests use it to check the React port against the original.
 
 ## Deploy
 
@@ -88,13 +86,10 @@ On claude.ai the shim does nothing (the real `window.claude` exists) and the acc
 
 `vercel.json` sends a Content-Security-Policy, `X-Content-Type-Options: nosniff` and a Referrer-Policy on every response. `pnpm dev` sends the same headers.
 
-- **Scripts:** only this site, cdnjs and jsdelivr (Phaser, three.js, React, Babel). `'unsafe-eval'` is required because the x-dc runtime compiles the game with `new Function` and Babel compiles at runtime, so the CSP limits where code comes from, not what runs once loaded.
-- **Inline code:** the one inline script (the phone-scaling helper) is allowed by hash. So is React's event-support check (`onX="return;"`, via `'unsafe-hashes'`).
+- **Scripts:** only files from this site (`script-src 'self'`): no inline scripts, no inline event handlers, no `eval`. Phaser, three.js and React are bundled from npm.
 - **Connections:** only this site (API and WebSocket). The page can't send data anywhere else.
 - **Framing:** `frame-ancestors 'none'`, so no other site can embed the game.
-- **Expected browser reports:** 3 blocked `script-src-attr` reports on load come from the template's `onClick="{{ … }}"` placeholders, which the runtime reads as text. Blocking them changes nothing.
-
-If you change `public/index.html`'s inline script, update its `sha256-…` hash in `vercel.json`.
+- **Expected browser reports:** none. The parity tests fail on any CSP report or `404`.
 
 ## Known risks / follow-ups
 
@@ -104,7 +99,6 @@ If you change `public/index.html`'s inline script, update its `sha256-…` hash 
 - **A second tab** of the same browser counts as a separate player.
 - **Rate limits are per server copy** (writes 240/min per IP, logins 10/min per IP and account); gift limits (10/min per IP) are shared through Redis.
 - **Open sockets cost function time.** Someone opening many WebSockets could use up Hobby's monthly quota. A Vercel Firewall rate-limit rule on `/api/ws` would cap that.
-- **Console noise.** About 140 `404`s and SVG attribute errors come from the original template's `{{ … }}` placeholders, which the browser fetches before the game fills them in. Same as on claude.ai; harmless.
 
 ## Backup
 

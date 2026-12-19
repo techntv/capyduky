@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // src/dc.js vs the x-dc runtime it replaces: DCLogic is compared with the original class pulled out of
-// public/support.js; the Host is checked against the behaviour of the original host (same file).
+// source/support.js; the Host is checked against the behaviour of the original host (same file).
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { DCLogic, Host } from '../src/dc.js';
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const h = React.createElement;
 
-const SUPPORT = readFileSync(import.meta.dirname + '/../public/support.js', 'utf8') // jsdom swaps URL, so no file: URL here;
+const SUPPORT = readFileSync(import.meta.dirname + '/../source/support.js', 'utf8') // jsdom swaps URL, so no file: URL here;
 const src = SUPPORT.slice(SUPPORT.indexOf('var I=class{') + 4, SUPPORT.indexOf('};function Ue(') + 1);
 const OriginalDCLogic = new Function('T', 'return ' + src.slice(2))((o, k, v) => { o[k] = v; });
 

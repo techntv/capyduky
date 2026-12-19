@@ -1,4 +1,4 @@
-// The x-dc → JSX codemod (scripts/xdc-to-jsx.mjs) against x-dc's own compiler (public/support.js in jsdom):
+// The x-dc → JSX codemod (scripts/xdc-to-jsx.mjs) against x-dc's own compiler (source/support.js in jsdom):
 // each fixture template must give the same React tree (type, key, props, children) for the same values.
 import { describe, it, expect } from 'vitest';
 import { compileTemplate } from '../scripts/xdc-to-jsx.mjs';

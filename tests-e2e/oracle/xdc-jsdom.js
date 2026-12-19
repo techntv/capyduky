@@ -6,7 +6,7 @@ import { preprocess, extractTemplate } from '../../scripts/xdc-to-jsx.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 
-// x-dc's compiled template for a template source, from public/support.js booted in jsdom. fetch(location)
+// x-dc's compiled template for a template source, from source/support.js booted in jsdom. fetch(location)
 // returns the page so the runtime recompiles from the raw source, as it does in the browser after boot.
 export async function bootXdc(template) {
   const page = `<!doctype html><html><head></head><body><x-dc>${template}</x-dc>` +
@@ -15,7 +15,7 @@ export async function bootXdc(template) {
   const w = dom.window;
   w.fetch = () => Promise.resolve({ ok: true, text: () => Promise.resolve(page) });
   w.console.warn = () => {}; // "{{ x }} never resolved" warnings
-  w.eval(readFileSync(new URL('public/support.js', ROOT), 'utf8'));
+  w.eval(readFileSync(new URL('source/support.js', ROOT), 'utf8'));
   for (let i = 0; i < 200; i++) {
     const r = w.__dcRegistry, e = r && (typeof r.get === 'function' ? r.get('Root') : r.Root);
     if (e && e.tpl && e.html === template && !e.tplStale) return { tpl: (vals) => e.tpl(vals, {}), window: w };

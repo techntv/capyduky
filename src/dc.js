@@ -1,4 +1,4 @@
-// The game's state model, ported from the x-dc runtime (public/support.js) it used to run on:
+// The game's state model, ported from the x-dc runtime (source/support.js) it used to run on:
 // - DCLogic: the base class the game extends. setState merges into this.state IMMEDIATELY (the game reads its
 //   state right after writing it, and its Phaser loop reads it every frame), then asks the host to re-render.
 // - Host: the React component that owns one logic instance, renders the template with

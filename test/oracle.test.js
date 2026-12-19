@@ -1,6 +1,6 @@
 // US-402 oracle, Node side: for every captured snapshot (tests-e2e/fixtures/oracle, recorded from the reference by
 // `ORACLE=1 TARGET=ref pnpm exec playwright test oracle.spec.js`) and every sc-if variant of it, src/game/view.jsx
-// must render the same tree as x-dc's compiled template (public/support.js in jsdom). The Playwright spec runs the
+// must render the same tree as x-dc's compiled template (source/support.js in jsdom). The Playwright spec runs the
 // same comparison against x-dc in Chromium.
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';

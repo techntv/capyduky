@@ -5,8 +5,9 @@ import { test as base, expect } from '@playwright/test';
 export const FIXED_TIME = '2026-12-19T09:00:00+07:00';
 const HAR = new URL('./har/cdn.har', import.meta.url).pathname;
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
-// x-dc's template keeps onClick="{{ … }}" placeholders; Chromium reports them until the runtime is removed (phase 2′)
-export const KNOWN_CSP = Number(process.env.KNOWN_CSP ?? 3);
+const REF = (process.env.TARGET || 'dist') === 'ref';
+// the reference's x-dc template keeps onClick="{{ … }}" placeholders, which Chromium reports; the React build has none
+export const KNOWN_CSP = Number(process.env.KNOWN_CSP ?? (REF ? 3 : 0));
 
 export async function preparePage(page) {
   await page.routeFromHAR(HAR, { url: CDN, update: !!process.env.RECORD_HAR, notFound: process.env.RECORD_HAR ? 'fallback' : 'abort' });
@@ -21,7 +22,9 @@ export async function preparePage(page) {
   page.on('pageerror', (e) => errors.push(e.message));
   const cdnHits = [];
   page.on('request', (r) => { if (/cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net/.test(r.url())) cdnHits.push(r.url()); });
-  return { errors, cdnHits };
+  const notFound = []; // the reference fetches ~140 {{ … }} placeholder URLs; the build must fetch none
+  page.on('response', (r) => { if (r.status() === 404) notFound.push(r.url()); });
+  return { errors, cdnHits, notFound };
 }
 
 export async function cspReports(page) {
@@ -37,7 +40,8 @@ export const test = base.extend({
     expect(csp.length, 'unexpected script-src-attr reports: ' + csp.join(', ')).toBeLessThanOrEqual(KNOWN_CSP);
     expect(w.errors, 'page errors').toEqual([]);
     // from phase 1 the build loads nothing from cdnjs/jsdelivr (the reference still does)
-    if ((process.env.TARGET || 'dist') !== 'ref') expect(w.cdnHits, 'CDN script requests').toEqual([]);
+    if (!REF) expect(w.cdnHits, 'CDN script requests').toEqual([]);
+    if (!REF) expect(w.notFound, '404 responses').toEqual([]);
   },
 });
 export { expect };

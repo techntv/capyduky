@@ -1,5 +1,5 @@
 // Codemod: the frozen page's x-dc template (legacy/index.html <x-dc>…</x-dc>) → src/game/view.jsx + public/game.css.
-// It ports the template compiler in public/support.js (Yt/Xt preprocessing, _e/j/be/ye/we/ve/Oe/H, O getters,
+// It ports the template compiler in source/support.js (Yt/Xt preprocessing, _e/j/be/ye/we/ve/Oe/H, O getters,
 // P expressions, st style strings, xe keys) so that render(v, host) returns the same React elements as x-dc's
 // tpl(v, host). Usage: node scripts/xdc-to-jsx.mjs
 import { JSDOM } from 'jsdom';
