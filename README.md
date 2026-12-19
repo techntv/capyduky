@@ -83,6 +83,18 @@ On claude.ai the shim does nothing (the real `window.claude` exists) and the acc
 - **Upstash free quota** (about 500K commands/month). On one server copy it's only used for room membership (~1.1K commands per room-hour). Cross-copy traffic is sent only when something changes.
 - **Separate worlds.** Accounts and players on this site are separate from the claude.ai link (and any Netlify copy).
 
+## Security headers
+
+`vercel.json` sends a Content-Security-Policy, `X-Content-Type-Options: nosniff` and a Referrer-Policy on every response. `npm run dev` sends the same headers.
+
+- **Scripts:** only this site, cdnjs and jsdelivr (Phaser, three.js, React, Babel). `'unsafe-eval'` is required because the x-dc runtime compiles the game with `new Function` and Babel compiles at runtime, so the CSP limits where code comes from, not what runs once loaded.
+- **Inline code:** the one inline script (the phone-scaling helper) is allowed by hash. So is React's event-support check (`onX="return;"`, via `'unsafe-hashes'`).
+- **Connections:** only this site (API and WebSocket). The page can't send data anywhere else.
+- **Framing:** `frame-ancestors 'none'`, so no other site can embed the game.
+- **Expected browser reports:** 3 blocked `script-src-attr` reports on load come from the template's `onClick="{{ … }}"` placeholders, which the runtime reads as text. Blocking them changes nothing.
+
+If you change `public/index.html`'s inline script, update its `sha256-…` hash in `vercel.json`.
+
 ## Known risks / follow-ups
 
 - **Account saves are trusted.** The server checks passwords on login and never sends the hash to a browser, but any browser can still overwrite an account's save data. A follow-up could add login tokens.

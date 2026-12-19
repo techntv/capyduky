@@ -11,6 +11,8 @@ import { createRooms } from '../lib/rooms.js';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json' };
+// same security headers as production (the catch-all rule in vercel.json), so local testing hits the same CSP
+const SECURITY = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8')).headers.find((h) => h.source === '/(.*)')?.headers || [];
 
 export async function startDev({ port = 0, store, bus, roomOpts = {}, tickMs } = {}) {
   if (!store || !bus) {
@@ -22,6 +24,7 @@ export async function startDev({ port = 0, store, bus, roomOpts = {}, tickMs } =
   const db = route(handleDb, deps), login = route(handleLogin, deps);
   const server = http.createServer(async (req, res) => {
     const path = new URL(req.url, 'http://x').pathname;
+    for (const h of SECURITY) res.setHeader(h.key, h.value);
     if (path === '/api/db') return db(req, res);
     if (path === '/api/login') return login(req, res);
     const file = normalize(join(PUBLIC, path === '/' ? 'index.html' : path));
