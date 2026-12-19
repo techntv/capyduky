@@ -4,6 +4,10 @@
 import React from 'react';
 import { DCLogic, StreamableLogic } from '../dc.js';
 import threeUrl from 'three/build/three.min.js?url';
+import { installAccounts, AccountMethods } from './accounts.js';
+import { installSound, SoundMethods } from './sound.js';
+import { StorageMethods } from './storage.js';
+import { installI18n, I18nMethods } from './i18n.js';
 class Component extends DCLogic {
   constructor(...args) {
     super(...args);
@@ -66,6 +70,10 @@ class Component extends DCLogic {
       else if (k === 'ArrowDown' || k === 's' || k === 'S') this.ctl.down = false;
     };
     this.onBlur = () => { this.ctl.left = false; this.ctl.right = false; this.ctl.jump = false; this.ctl.down = false; };
+    // constructor locals the topic installers share (moved up from the Mukbang sections; only closures call them)
+    const mkSay = (vi, en, ok) => { this.mk.msg = this.L(vi, en); this.mk.msgOk = !!ok; };
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const shared = { press, mkSay, pick };
 
     // ---- game flow ----
     this.newGame = (li) => {
@@ -75,13 +83,8 @@ class Component extends DCLogic {
       this.showIntro();
     };
     this.startNew = () => this.newGame(0);
-    this.TT = {"k0": ["Capybara Du Ký", "Capybara Quest"], "k1": ["Mục tiêu: tìm tới suối nước nóng", "Goal: reach the hot spring"], "k2": ["ở cuối mỗi vùng đất", "at the end of each land"], "k3": ["Vùng", "Land"], "k4": ["5 vùng đất thần tiên", "5 fairy lands"], "k5": ["Bé capybara đội quả yuzu lên đường qua 5 vùng đất, mỗi vùng một loài quái vật khác nhau. Nhặt yuzu, nhảy lên nấm hồng để bật cao, tránh bụi gai.", "A little capybara with a yuzu on its head sets off across 5 lands, each with its own monsters. Grab yuzu, bounce on pink mushrooms and avoid the thorns."], "k6": ["Húc đầu vào hộp", "Bump into"], "k7": ["để nhận quà bất ngờ: yuzu x2, cung tên, đôi cánh, sao bất bại…", "boxes for surprise gifts: double yuzu, bow, wings, invincible star…"], "k8": ["Bắt đầu chơi", "Start"], "k9": ["hoặc chọn vùng đã mở:", "or pick an unlocked land:"], "k10": ["Qua vùng trước mới mở khoá được vùng sau · Ví: {{ walletText }} yuzu", "Clear a land to unlock the next · Wallet: {walletText} yuzu"], "k11": ["Vùng {{ levelNum }} / 5", "Land {levelNum} / 5"], "k12": ["Bụi gai: mất ½ tim · Rơi xuống vực: mất 1 tim", "Thorns: −½ heart · Falling: −1 heart"], "k13": ["Ví: {{ walletText }} yuzu{{ boostsText }}", "Wallet: {walletText} yuzu{boostsText}"], "k14": ["Vào vùng", "Enter land"], "k15": ["Cửa hàng yuzu", "Yuzu shop"], "k16": ["Đã mua", "Bought"], "k17": ["Quay lại", "Back"], "k18": ["Cài đặt", "Settings"], "k19": ["Chọn một bài để nghe:", "Pick a song:"], "k20": ["♪ Đang phát", "♪ Playing"], "k21": ["← Về cài đặt", "← Back to settings"], "k22": ["Chơi trên", "Play on"], "k23": ["✓ Máy tính", "✓ Computer"], "k24": ["Điện thoại / iPad", "Phone / iPad"], "k25": ["Máy tính", "Computer"], "k26": ["✓ Điện thoại / iPad", "✓ Phone / iPad"], "k27": ["Nhạc nền", "Music"], "k28": ["✓ Bật", "✓ On"], "k29": ["Tắt", "Off"], "k30": ["Nhạc ngẫu nhiên", "Random song"], "k31": ["Chọn nhạc", "Pick a song"], "k32": ["Âm thanh hiệu ứng", "Sound effects"], "k33": ["Màn hình chính", "Main menu"], "k34": ["Tới suối nước nóng rồi!", "You reached the hot spring!"], "k35": ["Yuzu {{ yuzuText }} · Điểm {{ scoreText }}", "Yuzu {yuzuText} · Score {scoreText}"], "k36": ["Ví yuzu: {{ walletText }} quả", "Yuzu wallet: {walletText}"], "k37": ["Tiếp theo: Vùng {{ nextNum }} · {{ nextName }}", "Next: Land {nextNum} · {nextName}"], "k38": ["Đi tiếp", "Continue"], "k39": ["Hoàn thành chuyến du ký!", "Journey complete!"], "k40": ["Capybara đã đi qua cả 5 vùng đất thần tiên và ngâm mình trong suối cầu vồng.", "The capybara crossed all 5 fairy lands and is now soaking in the rainbow spring."], "k41": ["Tổng điểm {{ scoreText }}", "Total score {scoreText}"], "k42": ["Chơi lại từ đầu", "Play again from the start"], "k43": ["Hết tim rồi", "Out of hearts"], "k44": ["Capybara cần nghỉ một chút. Thử lại {{ levelName }} nhé?", "The capybara needs a little rest. Try {levelName} again?"], "k45": ["Thử lại vùng này", "Retry this land"], "k46": ["Nhảy", "Jump"], "k47": ["Cửa hàng · {{ walletText }}", "Shop · {walletText}"], "k48": ["di chuyển", "move"], "k49": ["nhảy (giữ để nhảy cao)", "jump (hold to jump higher)"], "k50": ["Khi có cánh:", "With wings:"], "k51": ["bay lên,", "fly up,"], "k52": ["hạ xuống", "fly down"], "k53": ["chơi lại vùng", "restart land"], "k54": ["Phiêu lưu cùng capybara qua 5 vùng đất thần tiên", "Adventure with the capybara across 5 fairy lands"], "k55": ["Chơi", "Play"], "k56": ["Bắt đầu chuyến du ký", "Start the journey"], "k57": ["Trò chơi khác", "More games"], "k58": ["More games", "Pick another game"], "k59": ["1 · Ghép Chiến Binh", "1 · Merge Warriors"], "k60": ["Ghép 2 chiến binh giống nhau thành con mạnh hơn, đánh quái tới level 20", "Merge 2 matching warriors into a stronger one and fight monsters up to level 20"], "k61": ["2 · Sắp có", "2 · Coming soon"], "k62": ["Mở tiệm trà sữa, mua máy, làm giàu!", "Run a milk tea shop, buy machines, get rich!"], "k63": ["3 · Capy Tycoon 3D", "3 · Capy Tycoon 3D"], "kStudio": ["4 · Capies Studio", "4 · Capies Studio"], "kStudioD": ["Tự làm trò chơi 2D/3D, đăng lên và chơi trò của bạn bè", "Build your own 2D/3D games, publish them and play your friends' games"], "k64": ["← Quay lại", "← Back"], "k65": ["Bạn chơi trên thiết bị nào?", "Which device are you playing on?"], "k66": ["Chơi bằng bàn phím: ← → để đi, Space để nhảy", "Use the keyboard: ← → to move, Space to jump"], "k67": ["Như bản máy tính, thêm cần điều khiển tròn để đi và nút Nhảy để chạm", "Like the computer version, plus a round joystick to move and a Jump button to tap"], "k68": ["Bạn có thể đổi lại trong Cài đặt.", "You can change this in Settings."], "k69": ["← Danh sách", "← Games"], "k70": ["Ghép Chiến Binh", "Merge Warriors"], "k71": ["{{ mCoins }} xu", "{mCoins} coins"], "k72": ["Chạm 1 chiến binh rồi chạm con cùng màu để ghép. Chạm ô trống để dời chỗ. Mọi chiến binh trên bàn đều ra trận.", "Tap a warrior, then tap one of the same colour to merge. Tap an empty square to move it. Every warrior on the board joins the battle."], "k73": ["Mua chiến binh xanh:", "Buy a green warrior:"], "k74": ["Quái vật level {{ mLevel }}", "Level {mLevel} monster"], "k75": ["Máu {{ mMonHpText }} · Sức đánh {{ mMonAtk }}", "HP {mMonHpText} · Attack {mMonAtk}"], "k76": ["Đội của bạn: {{ mTeamCount }} chiến binh · Máu {{ mTeamHp }} · Sức đánh {{ mTeamAtk }}", "Your team: {mTeamCount} warriors · HP {mTeamHp} · Attack {mTeamAtk}"], "k77": ["Đội của bạn", "Your team"], "k78": ["NHẤN!", "TAP!"], "k79": ["đánh mạnh x1,5", "x1.5 power hit"], "k80": ["Tiếp tục", "Continue"], "k81": ["Chiến đấu · Level {{ mLevel }}", "Fight · Level {mLevel}"], "k82": ["Màn chơi Capybara Du Ký", "Capybara Quest game"], "k83": ["Số tim còn lại", "Hearts left"], "k84": ["Chơi lại vùng này", "Restart this land"], "k85": ["Tắt nhạc", "Music off"], "k86": ["Bật nhạc", "Music on"], "k87": ["Mở cửa hàng", "Open shop"], "k88": ["Sang trái", "Left"], "k89": ["Sang phải", "Right"], "k90": ["Nhấn để đội đánh mạnh gấp 1,5 lần", "Tap for a x1.5 power hit"], "langLabel": ["Ngôn ngữ", "Language"]};
+    installI18n.call(this, shared);
     this.pickFns = this.meta.map((m, i) => () => this.newGame(i));
-    // ---- language ----
-    this.L = (vi, en) => (this.state.lang === 'en' ? en : vi);
-    this.nm = (o) => (o ? (this.state.lang === 'en' && o.en ? o.en : o.name) : '');
-    this.monName = (lvl) => (this.state.lang === 'en' ? this.mMonstersEn : this.mMonsters)[lvl - 1];
-
     // ---- holiday events: switched on by the real date ----
     this.EV = {
       tet: { vi: 'Tết Nguyên Đán', en: 'Lunar New Year', itemVi: 'lì xì', itemEn: 'red envelopes', icons: ['evLixi', 'evLantern', 'evMai', 'evLixi'], color: '#ff9b9b', ink: '#3b2a52' },
@@ -937,7 +940,6 @@ class Component extends DCLogic {
         else if (kind === 'fridge') { tone(t0, 0.25, 1320, 1320, 0.05, 'triangle'); tone(t0 + 0.25, 0.4, 1760, 1760, 0.05, 'triangle'); }
       } catch (e) {}
     };
-    const mkSay = (vi, en, ok) => { this.mk.msg = this.L(vi, en); this.mk.msgOk = !!ok; };
     this.openTycoon = (opts) => {
       const VIS = opts && opts.visit && (/^[a-z0-9]{10}$/.test(String(opts.visit.id || '')) || /^bot[01]$/.test(String(opts.visit.id || ''))) ? opts.visit : null;
       const app = this; try { app.ensureAudio(); app.sfx('uiOpen'); } catch (e) {}
@@ -2474,7 +2476,6 @@ class Component extends DCLogic {
       }
     };
     // ---- selling: jelly
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     this.MKJ = {"tops": [["mam", "Dâu rừng", "Raspberry", ["....GG....", "...RRRR...", "...RrRR...", "....RR...."]], ["socola", "Tim sô-cô-la", "Chocolate heart", ["..DD..DD..", "..DDDDDD..", "...DDDD...", "....DD...."]], ["chuoi", "Chuối", "Banana", [".......y..", "...YYYYy..", "..YYYYy...", "..yy......"]], ["bacha", "Lá bạc hà", "Mint leaf", ["...G..G...", "..GgG.GgG.", "...GGGG...", "....G....."]]], "names": ["Mèo Mun", "Bé Bơ", "Thỏ Ngọc", "Gấu Mập", "Cún Con", "Su Kem", "Bánh Bao", "Cá Viên", "Kẹo Dẻo", "Bông Gòn"], "chat": [["Chào bạn!", "Hi!"], ["Hôm nay làm món gì vậy?", "What's cooking today?"], ["Góc quay đẹp quá!", "Nice camera angle!"], ["Làm bạn nhé!", "Let's be friends!"], ["Trông ngon quá đi!", "Looks so yummy!"], ["Bạn là nguồn cảm hứng của mình!", "You're my inspiration!"], ["Chia sẻ công thức được không?", "Can you share the recipe?"], ["Mình xem bạn mỗi ngày đó!", "I watch you every day!"], ["Thạch nhìn mát ghê!", "That jelly looks so cool!"], ["Cố lên nha!", "You got this!"]], "eat": [["Ăn ngon quá!", "So tasty!"], ["Tiếng ăn nghe đã tai ghê!", "Those eating sounds!"], ["Mình đói bụng rồi!", "I'm hungry now!"], ["Bạn ăn giỏi quá!", "You eat so well!"], ["Làm sao ăn hết được vậy?", "How do you eat it all?"], ["Thèm quá đi mất!", "I want some too!"]]};
     this.mkJTop = (t) => this.MKJ.tops.find((x) => x[0] === t);
     this.mkJellyTopUrl = (f, m, t) => {
@@ -2949,60 +2950,8 @@ class Component extends DCLogic {
     this.useDesktop = () => this.changeMode('desktop');
     this.useMobile = () => this.changeMode('mobile');
     this.toggleSfx = () => this.setState({ sfxOn: this.state.sfxOn === false });
-    // ---- accounts (saved in this browser): each account keeps its own copy of every capyDuKy.* save
-    this.account = null; this.authName = ''; this.authPw = '';
-    this.setAuthName = (el) => { if (el) this.authNameEl = el; };
-    this.setAuthPw = (el) => { if (el) this.authPwEl = el; };
-    this.onAuthName = (e) => { this.authName = (e && e.target && e.target.value) || ''; if (this.state.authMsg) this.setState({ authMsg: '' }); };
-    this.onAuthPw = (e) => { this.authPw = (e && e.target && e.target.value) || ''; if (this.state.authMsg) this.setState({ authMsg: '' }); };
-    this.onAuthKey = (e) => { if (e && e.key === 'Enter') { e.preventDefault(); this.authGo(); } };
-    const openAuth = (mode) => {
-      this.ensureAudio(); this.sfx('ui');
-      this.authName = ''; this.authPw = '';
-      this.setState({ authMode: mode, authMsg: '' });
-      setTimeout(() => { try { if (this.authNameEl) { this.authNameEl.value = ''; this.authNameEl.focus(); } if (this.authPwEl) this.authPwEl.value = ''; } catch (e) {} }, 50);
-    };
-    this.openLogin = () => openAuth('login');
-    this.openCreate = () => openAuth('create');
-    this.authBack = () => this.setState({ authMode: '', authMsg: '' });
-    this.authGo = () => this.doAuth();
-    this.logout = () => {
-      this.saveAccount(true);
-      this.account = null; this._lastSave = '';
-      this.leaveLand(); this.stopMusic();
-      this.useData({});
-      this.setState({ homeSetOpen: false, screen: 'auth', authMode: '', authMsg: '', welcome: '' });
-    };
-    this._accT = setInterval(() => this.saveAccount(), 1500);
-    this._accHide = () => this.saveAccount(true);
-    try { window.addEventListener('pagehide', this._accHide); document.addEventListener('visibilitychange', this._accHide); } catch (e) {}
-    try { window.addEventListener('hashchange', () => { this.setState({ candles: this.loadCandles() }); setTimeout(() => this.checkCapyDay(), 300); }); } catch (e) {}
-    // home-screen settings (music + sound effects)
-    this.openHomeSet = () => { this.ensureAudio(); this.setState({ homeSetOpen: true }); };
-    this.closeHomeSet = () => this.setState({ homeSetOpen: false });
-    this.musicOnFn = () => { this.ensureAudio(); if (!this.state.musicOn) this.playTrack(typeof this.state.track === 'number' ? this.state.track : this.firstTrack()); };
-    this.musicOffFn = () => { if (this.state.musicOn) this.stopMusic(); };
-    this.sfxOnFn = () => { this.setState({ sfxOn: true }); setTimeout(() => this.sfx('ui'), 0); };
-    this.sfxOffFn = () => this.setState({ sfxOn: false });
-    this.toggleMusic = () => { this.ensureAudio(); if (this.state.musicOn) this.stopMusic(); else this.playTrack(typeof this.state.track === 'number' ? this.state.track : this.firstTrack()); };
-    this.firstTrack = () => { const ev = this.eventKey(); const i = this.tracks.findIndex((t) => t.ev && t.ev === ev); return i >= 0 ? i : this.randomTrackIndex(); };
-    this.randomTrack = () => { this.ensureAudio(); this.playTrack(this.randomTrackIndex()); };
-    this.tracks = [
-      { name: 'Rừng nấm vui vẻ', en: 'Happy Mushroom Forest', mood: 'tươi vui', moodEn: 'cheerful', bpm: 132, lead: 'square', mel: 'E5 G5 C6 G5 A5 G5 E5 - F5 A5 C6 A5 G5 E5 C5 - D5 F5 A5 F5 E5 G5 C6 E5 D5 C5 D5 E5 C5 - - -', bass: 'C3 C3 F3 F3 C3 C3 G3 G3 D3 D3 C3 C3 G2 G2 C3 C3' },
-      { name: 'Mây kẹo bông', en: 'Cotton Candy Clouds', mood: 'nhẹ nhàng', moodEn: 'gentle', bpm: 116, lead: 'square', mel: 'A5 - C6 A5 G5 - F5 - G5 A5 G5 F5 D5 - C5 - A4 C5 F5 A5 G5 F5 E5 G5 F5 - - - C5 - - -', bass: 'F2 F2 C3 C3 D3 D3 A2 A2 Bb2 Bb2 C3 C3 F2 F2 C3 C3' },
-      { name: 'Hồ pha lê', en: 'Crystal Lake', mood: 'bí ẩn', moodEn: 'mysterious', bpm: 104, lead: 'triangle', mel: 'A5 E5 C5 E5 A5 B5 C6 B5 G5 D5 B4 D5 G5 A5 B5 G5 F5 C5 A4 C5 F5 G5 A5 F5 E5 B4 G#4 B4 E5 - - -', bass: 'A2 A2 A2 A2 G2 G2 G2 G2 F2 F2 F2 F2 E2 E2 E2 E2' },
-      { name: 'Đom đóm đêm', en: 'Firefly Night', mood: 'chậm, êm', moodEn: 'slow, calm', bpm: 92, lead: 'sine', mel: 'D5 - F5 - A5 - G5 F5 E5 - C5 - D5 - - - F5 - A5 - D6 - C6 A5 Bb5 - A5 G5 A5 - - -', bass: 'D3 D3 A2 A2 C3 C3 D3 D3 Bb2 Bb2 F2 F2 A2 A2 D3 D3' },
-      { name: 'Cầu vồng phiêu lưu', en: 'Rainbow Adventure', mood: 'sôi động', moodEn: 'lively', bpm: 150, lead: 'square', mel: 'G5 B5 D6 B5 G5 B5 D6 G6 F#6 D6 A5 D6 F#6 E6 D6 - E6 C6 G5 C6 E6 D6 C6 B5 A5 B5 C6 D6 G5 - G5 -', bass: 'G2 G2 D3 D3 D3 D3 A2 A2 C3 C3 G2 G2 D3 D3 G2 G2' },
-      { ev: 'tet', name: 'Xuân về', en: 'Spring Is Here', mood: 'nhạc Tết', moodEn: 'Lunar New Year', bpm: 120, lead: 'square', mel: 'G5 A5 B5 D6 B5 A5 G5 - E5 G5 A5 B5 A5 G5 E5 - D5 E5 G5 A5 B5 D6 E6 D6 B5 A5 G5 A5 G5 - - -', bass: 'G2 G2 D3 D3 E3 E3 D3 D3 C3 C3 G2 G2 D3 D3 G2 G2' },
-      { ev: 'trungthu', name: 'Đêm trăng rằm', en: 'Full Moon Night', mood: 'nhạc Trung Thu', moodEn: 'Mid-Autumn', bpm: 110, lead: 'triangle', mel: 'C5 D5 E5 G5 A5 G5 E5 - D5 E5 G5 E5 D5 C5 A4 - C5 D5 E5 G5 A5 C6 A5 G5 E5 D5 C5 D5 C5 - - -', bass: 'C3 C3 A2 A2 F2 F2 G2 G2 C3 C3 A2 A2 F2 F2 C3 C3' },
-      { ev: 'halloween', name: 'Bí ngô ma quái', en: 'Spooky Pumpkins', mood: 'nhạc Halloween', moodEn: 'Halloween', bpm: 100, lead: 'square', mel: 'E5 - G5 F#5 E5 - B4 - C5 - E5 D#5 E5 - - - E5 G5 B5 A5 G5 F#5 E5 D#5 E5 - B4 - E5 - - -', bass: 'E2 E2 E2 E2 C3 C3 B2 B2 E2 E2 E2 E2 A2 A2 B2 B2' },
-      { ev: 'xmas', name: 'Tuyết rơi', en: 'Snowfall', mood: 'nhạc Giáng Sinh', moodEn: 'Christmas', bpm: 140, lead: 'square', mel: 'C6 B5 A5 G5 A5 B5 C6 - G5 A5 B5 C6 D6 C6 B5 - A5 B5 C6 A5 G5 E5 F5 G5 C6 B5 A5 B5 C6 - - -', bass: 'C3 C3 G2 G2 A2 A2 E2 E2 F2 F2 C3 C3 G2 G2 C3 C3' },
-      { ev: 'patin', name: 'Lướt patin', en: 'Skate park', mood: 'nhạc trượt patin', moodEn: 'roller skating', bpm: 164, lead: 'square', mel: 'E5 G5 A5 B5 A5 G5 E5 - D5 E5 G5 A5 G5 E5 D5 - E5 G5 A5 B5 D6 B5 A5 G5 A5 G5 E5 D5 E5 - - -', bass: 'E3 E3 A2 A2 D3 D3 G2 G2 E3 E3 A2 A2 B2 B2 E3 E3' },
-      { ev: 'sleep', name: 'Ru ngủ', en: 'Lullaby', mood: 'nhạc ru ngủ', moodEn: 'lullaby', bpm: 84, lead: 'sine', mel: 'E5 - G5 - C6 - B5 A5 G5 - E5 - G5 - - - F5 - A5 - D6 - C6 B5 A5 - F5 - G5 - - -', bass: 'C3 C3 G2 G2 A2 A2 E2 E2 F2 F2 C3 C3 D3 D3 G2 G2' },
-      { ev: 'choco', name: 'Sô-cô-la ngọt ngào', en: 'Sweet chocolate', mood: 'nhạc sô-cô-la', moodEn: 'chocolate', bpm: 124, lead: 'triangle', mel: 'G5 E5 C5 E5 G5 A5 G5 - F5 D5 B4 D5 F5 G5 F5 - E5 G5 C6 B5 A5 F5 D5 - C5 E5 G5 E5 C5 - - -', bass: 'C3 C3 A2 A2 D3 D3 G2 G2 C3 C3 F2 F2 G2 G2 C3 C3' },
-      { ev: 'bday', name: 'Tiệc sinh nhật Capy', en: "Capy's party", mood: 'nhạc sinh nhật', moodEn: 'birthday', bpm: 150, lead: 'square', mel: 'C5 E5 G5 C6 B5 G5 A5 - F5 A5 C6 F6 E6 C6 D6 - G5 B5 D6 G6 F6 D6 E6 C6 A5 C6 F6 E6 D6 B5 C6 -', bass: 'C3 C3 F2 F2 G2 G2 C3 C3 F2 F2 C3 C3 G2 G2 C3 C3' },
-    ];
-    this.trackPicks = this.tracks.map((t, i) => () => { this.ensureAudio(); this.playTrack(i); });
+    installAccounts.call(this, shared);
+    installSound.call(this, shared);
     this.pickMobile = () => this.setMode('mobile');
     this.openMode = () => this.setState({ screen: 'mode' });
     this.setStick = (el) => { if (el) this.stickEl = el; };
@@ -3547,152 +3496,10 @@ class Component extends DCLogic {
   mStopBattle() { if (this.mTimer) { clearInterval(this.mTimer); this.mTimer = null; } if (this.mT0) { clearTimeout(this.mT0); this.mT0 = null; } }
 
   // browser storage can be blocked or wiped (some app previews, private windows): fall back to memory so the game still runs
-  lsSetup() {
-    let ok = false;
-    try { const ls = window.localStorage; ls.setItem('capyDuKy.__t', '1'); ok = ls.getItem('capyDuKy.__t') === '1'; ls.removeItem('capyDuKy.__t'); } catch (e) {}
-    this.lsOK = ok;
-    if (ok) return;
-    const m = new Map();
-    const mem = { getItem: (k) => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: (k) => { m.delete(String(k)); }, key: (i) => Array.from(m.keys())[i] ?? null, clear: () => m.clear() };
-    Object.defineProperty(mem, 'length', { get: () => m.size });
-    try { Object.defineProperty(window, 'localStorage', { configurable: true, get: () => mem }); } catch (e) {}
-  }
-
   // accounts are also kept online (db) when the game runs on the Claude link, so they survive cleared storage and other devices
-  cloudDb() {
-    if (!this._dbP) this._dbP = (async () => { try { return window.claude && typeof window.claude.use === 'function' ? await window.claude.use('db') : null; } catch (e) { return null; } })();
-    return this._dbP;
-  }
-
-  cloudPath(id) { let hex = ''; try { hex = Array.from(new TextEncoder().encode(id)).map((b) => b.toString(16).padStart(2, '0')).join(''); } catch (e) { hex = id.replace(/[^a-z0-9]/g, '_'); } return 'capyAccounts/a' + hex.slice(0, 180); }
-
   // undefined = no online save here, null = no such account online
-  async cloudGet(id) {
-    const db = await this.cloudDb(); if (!db) return undefined;
-    try {
-      const snap = await Promise.race([db.doc(this.cloudPath(id)).get(), new Promise((res, rej) => setTimeout(() => rej(new Error('timeout')), 8000))]);
-      return snap && snap.exists ? (db.login ? { exists: true } : snap.data()) : null; // own server: hash stays server-side, see doAuth
-    } catch (e) { return undefined; }
-  }
-
-  cloudPut(id, rec) {
-    this.cloudDb().then((db) => {
-      if (!db) return;
-      if (this._cloudBusy) { this._cloudNext = [id, rec]; return; }
-      this._cloudBusy = true;
-      db.doc(this.cloudPath(id)).set(rec).catch(() => {}).then(() => {
-        this._cloudBusy = false; const n = this._cloudNext; this._cloudNext = null; if (n) this.cloudPut(n[0], n[1]);
-      });
-    });
-  }
-
-  accKeys() {
-    const out = [];
-    try { const ls = window.localStorage; for (let i = 0; i < ls.length; i++) { const k = ls.key(i); if (k && k.indexOf('capyDuKy.') === 0 && k !== 'capyDuKy.accounts') out.push(k); } } catch (e) {}
-    return out;
-  }
-
-  loadAccounts() { try { return JSON.parse(window.localStorage.getItem('capyDuKy.accounts') || '{}') || {}; } catch (e) { return {}; } }
-
-  saveAccounts(a) { try { window.localStorage.setItem('capyDuKy.accounts', JSON.stringify(a)); } catch (e) {} }
-
   // copy this browser's current save into the signed-in account
-  saveAccount(force) {
-    if (!this.account) return;
-    const data = {};
-    try { this.accKeys().forEach((k) => { data[k] = window.localStorage.getItem(k); }); } catch (e) { return; }
-    const js = JSON.stringify(data), now = Date.now();
-    const a = this.loadAccounts(), id = this.account.toLowerCase();
-    if (!a[id]) return;
-    if (js !== this._lastSave) {
-      a[id].data = data; a[id].savedAt = now;
-      this.saveAccounts(a); this._lastSave = js; this._cloudDirty = true;
-    }
-    if (this._cloudDirty && (force === true || now - (this._cloudAt || 0) > 4000)) {
-      this._cloudAt = now; this._cloudDirty = false;
-      this.cloudPut(id, { name: a[id].name, h: a[id].h, data: a[id].data || {}, savedAt: a[id].savedAt || now });
-    }
-  }
-
   // replace this browser's save with an account's save, then refresh everything on screen
-  useData(data) {
-    try {
-      const ls = window.localStorage;
-      this.accKeys().forEach((k) => ls.removeItem(k));
-      Object.keys(data || {}).forEach((k) => { if (k.indexOf('capyDuKy.') === 0 && k !== 'capyDuKy.accounts' && typeof data[k] === 'string') ls.setItem(k, data[k]); });
-    } catch (e) {}
-    try { this.evOverride = window.localStorage.getItem('capyDuKy.evMode') || ''; } catch (e) { this.evOverride = ''; }
-    try { this.playerName = (window.localStorage.getItem('capyDuKy.name') || '').slice(0, 16); } catch (e) { this.playerName = ''; }
-    this.nameText = this.playerName;
-    if (this.mT2) clearTimeout(this.mT2); this.mStopBattle();
-    this.mGame = this.mLoad();
-    if (this.mkLoad) this.mkLoad();
-    this.setState({ m: this.mGame, mode: this.loadMode() || 'desktop', unlocked: this.loadUnlocked(), wallet: this.loadWallet(), candles: this.loadCandles(), wardrobe: this.loadWardrobe(), bag: this.loadJSON('capyDuKy.bag', { smoothie: 0, pwings: 0, cake: 0 }), xu: this.loadXu(), playOnline: false, onlineAsk: false, onlineMsg: '' });
-  }
-
-  async hashPw(id, pw) {
-    const txt = 'capyDuKy|' + id + '|' + pw;
-    try {
-      const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
-      return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
-    } catch (e) {
-      let h = 2166136261; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-      return 'f' + h.toString(16);
-    }
-  }
-
-  async doAuth() {
-    if (this._authBusy) return;
-    const nf = (t) => { try { return t.normalize('NFC'); } catch (e) { return t; } };
-    const name = nf(String(this.authName || (this.authNameEl && this.authNameEl.value) || '')).replace(/\s+/g, ' ').trim().slice(0, 16);
-    const rawPw = String(this.authPw || (this.authPwEl && this.authPwEl.value) || ''), pw = nf(rawPw);
-    this.ensureAudio();
-    const fail = (vi, en) => { this._authBusy = false; this.sfx('bump'); this.setState({ authMsg: vi + ' · ' + en }); };
-    const create = this.state.authMode === 'create';
-    if (!name) return fail('Hãy nhập tên tài khoản', 'Type your name');
-    if (!pw) return fail('Hãy nhập mật khẩu', 'Type your password');
-    if (create && pw.length < 4) return fail('Mật khẩu cần ít nhất 4 ký tự', 'Password needs at least 4 characters');
-    const id = name.toLowerCase();
-    this._authBusy = true;
-    this.setState({ authMsg: 'Đang kiểm tra… · Checking…' });
-    const accs = this.loadAccounts(), local = accs[id]; let cloud = await this.cloudGet(id);
-    const h = await this.hashPw(id, pw), hRaw = rawPw === pw ? h : await this.hashPw(id, rawPw);
-    if (create) {
-      if (local || cloud) return fail('Tên này đã có người dùng rồi, hãy chọn tên khác', 'That name is taken, pick another');
-      const first = Object.keys(accs).length === 0;
-      accs[id] = { name, h, data: {}, created: Date.now() };
-      this.saveAccounts(accs);
-      if (!first) this.useData({}); // the very first account keeps the progress already on this device
-      this.account = name; this._lastSave = ''; this.saveAccount(true);
-    } else {
-      if (cloud && cloud.exists === true) { // own server: it checks the password and returns the save without the hash
-        let r = null; try { r = await (await this.cloudDb()).login(this.cloudPath(id), h, hRaw); } catch (e) {}
-        if (r && !r.ok) return fail('Sai mật khẩu rồi', 'Wrong password');
-        cloud = r ? Object.assign(r.rec || {}, { h: r.matched === 'hRaw' ? hRaw : h }) : undefined; // network error: offline login
-      }
-      const rec = cloud || local;
-      if (!rec) {
-        if (cloud === undefined) return fail('Không tìm thấy tài khoản này trên trình duyệt này. Nếu bạn tạo tài khoản ở link khác (link Claude và link Netlify là hai nơi riêng) hãy mở đúng link đó.', 'No such account in this browser. If you made it on another link, open that link.');
-        return fail('Không tìm thấy tài khoản này. Kiểm tra lại tên nhé!', 'No account with that name. Check the spelling!');
-      }
-      const okPw = (x) => x && (x.h === h || x.h === hRaw);
-      if (!okPw(rec) && !okPw(local)) return fail('Sai mật khẩu rồi', 'Wrong password');
-      // use whichever save is newer: this browser's or the online one
-      const lt = (local && local.savedAt) || 0, ct = (cloud && cloud.savedAt) || 0;
-      const best = cloud && ct >= lt ? cloud : local || cloud;
-      accs[id] = { name: rec.name || name, h: rec.h, data: best.data || {}, savedAt: Math.max(lt, ct) || Date.now(), created: (local && local.created) || Date.now() };
-      this.saveAccounts(accs);
-      this.useData(accs[id].data || {});
-      this.account = accs[id].name; this._lastSave = '';
-      if (cloud === null || lt > ct) { this._cloudDirty = true; this.saveAccount(true); }
-    }
-    this._authBusy = false;
-    if (!this.playerName) { this.playerName = this.account; this.nameText = this.account; }
-    this.authName = ''; this.authPw = '';
-    this.sfx('win');
-    this.setState({ screen: 'lang', authMode: '', authMsg: '', welcome: create ? 'Tạo tài khoản thành công! Chào ' + this.account + ' · Account created!' : 'Đăng nhập thành công! Chào ' + this.account + ' · Signed in!' });
-  }
-
   componentWillUnmount() {
     this.saveAccount();
     clearInterval(this._accT);
@@ -3724,36 +3531,6 @@ class Component extends DCLogic {
   flash(msg) { this.setState({ dnMsg: msg }); clearTimeout(this._dnT); this._dnT = setTimeout(() => this.setState({ dnMsg: '' }), 4000); }
 
   setPower(power) { if (this.state.power !== power) this.setState({ power }); }
-
-  loadUnlocked() {
-    let n = 1;
-    try { n = parseInt(window.localStorage.getItem('capyDuKy.unlocked') || '1', 10); } catch (e) {}
-    return Math.max(1, Math.min(5, isNaN(n) ? 1 : n));
-  }
-
-  unlockUpTo(n) {
-    const v = Math.max(this.state.unlocked || 1, Math.min(this.meta.length, n));
-    if (v === this.state.unlocked) return;
-    try { window.localStorage.setItem('capyDuKy.unlocked', String(v)); } catch (e) {}
-    this.setState({ unlocked: v });
-  }
-
-  loadWallet() {
-    // the yuzu wallet lasts only while the game is open: every new visit starts at 0
-    try { window.localStorage.removeItem('capyDuKy.wallet'); } catch (e) {}
-    return 0;
-  }
-
-  addWallet(n) {
-    this.attemptYuzu = (this.attemptYuzu || 0) + n;
-    const wallet = (this.state.wallet || 0) + n;
-    this.saveWallet(wallet);
-    this.setState({ wallet });
-  }
-
-  saveWallet(n) {
-    // not stored: the wallet resets when the player leaves the game
-  }
 
   maxLives() { return this.startLives() + 2; }
 
@@ -3838,56 +3615,8 @@ class Component extends DCLogic {
   }
 
   // ---- xu: one coin wallet for every game (kept between visits) ----
-  loadXu() {
-    try { const v = window.localStorage.getItem('capyDuKy.xu'); if (v !== null && v !== '') return Math.max(0, parseInt(v, 10) || 0); } catch (e) {}
-    return 30;
-  }
-
-  addXu(n) {
-    const xu = Math.max(0, (this.state.xu || 0) + n);
-    try { window.localStorage.setItem('capyDuKy.xu', String(xu)); } catch (e) {}
-    this.setState({ xu });
-  }
-
-  exchangeXu(n) {
-    const have = this.state.xu || 0;
-    this.ensureAudio();
-    const amt = n < 0 ? have : n;
-    if (amt <= 0 || have < amt) {
-      this.sfx('bump');
-      this.flashShop('xu', have <= 0 ? this.L('Bạn chưa có kim cương', 'You have no diamonds') : this.L('Thiếu ' + (amt - have) + ' kim cương', 'Need ' + (amt - have) + ' more diamonds'));
-      return;
-    }
-    this.addXu(-amt);
-    this.setState({ wallet: (this.state.wallet || 0) + amt });
-    this.sfx('coin');
-    this.flashShop('xu', this.L('+' + amt + ' yuzu', '+' + amt + ' yuzu'));
-  }
-
   // ---- Capy's birthday: candles (reset every year) ----
   candleSeason() { return this.eventKey() + '-' + new Date().getFullYear(); }
-
-  loadCandles() {
-    if (!this.eventKey()) return 0;
-    try { const o = JSON.parse(window.localStorage.getItem('capyDuKy.candles') || 'null'); if (o && o.season === this.candleSeason()) return o.n | 0; } catch (e) {}
-    return 0;
-  }
-
-  addCandles(n, inAttempt) {
-    if (!this.eventKey() || !n) return;
-    if (n > 0 && arguments[2] !== 'raw') n *= this.candleMul();
-    const c = Math.max(0, (this.state.candles || 0) + n);
-    if (inAttempt) this.attemptCandles = (this.attemptCandles || 0) + n;
-    try { window.localStorage.setItem('capyDuKy.candles', JSON.stringify({ season: this.candleSeason(), n: c })); } catch (e) {}
-    this.setState({ candles: c });
-  }
-
-  loadJSON(key, def) {
-    try { const o = JSON.parse(window.localStorage.getItem(key) || 'null'); if (o && typeof o === 'object') return Object.assign({}, def, o); } catch (e) {}
-    return Object.assign({}, def);
-  }
-
-  saveJSON(key, o) { try { window.localStorage.setItem(key, JSON.stringify(o)); } catch (e) {} }
 
   // ---- wardrobe: { owned: {id: true}, wear: {head, body, face} } ----
   loadWardrobe() {
@@ -4219,89 +3948,6 @@ class Component extends DCLogic {
     };
   }
 
-  visibleTracks() {
-    const ev = this.eventKey();
-    return this.tracks.map((t, i) => i).filter((i) => !this.tracks[i].ev || this.tracks[i].ev === ev);
-  }
-
-  randomTrackIndex() {
-    const pool = this.visibleTracks().filter((i) => i !== this.state.track);
-    const list = pool.length ? pool : this.visibleTracks();
-    return list[Math.floor(Math.random() * list.length)];
-  }
-
-  noteFreq(tok) {
-    if (!tok || tok === '-') return 0;
-    const m = /^([A-G])([#b]?)(\d)$/.exec(tok);
-    if (!m) return 0;
-    const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
-    const midi = (parseInt(m[3], 10) + 1) * 12 + base;
-    return 440 * Math.pow(2, (midi - 69) / 12);
-  }
-
-  playTrack(idx) {
-    this.stopMusic(true);
-    const a = this.actx;
-    if (!a) return;
-    const tr = this.tracks[idx];
-    const mel = tr.mel.split(' ').map((t) => this.noteFreq(t));
-    const bass = tr.bass.split(' ').map((t) => this.noteFreq(t));
-    const eighth = 60 / tr.bpm / 2;
-    const out = a.createGain();
-    out.gain.value = 0.9;
-    out.connect(a.destination);
-    const tone = (f, t, d, type, vol) => {
-      const o = a.createOscillator(), g = a.createGain();
-      o.type = type; o.frequency.setValueAtTime(f, t);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(vol, t + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.02);
-    };
-    let noise = null;
-    try {
-      noise = a.createBuffer(1, Math.floor(a.sampleRate * 0.05), a.sampleRate);
-      const ch = noise.getChannelData(0);
-      for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
-    } catch (e) {}
-    let step = 0, next = a.currentTime + 0.08;
-    const tick = () => {
-      while (next < a.currentTime + 0.3) {
-        const f = mel[step % mel.length];
-        if (f) tone(f, next, eighth * 0.9, tr.lead, tr.lead === 'square' ? 0.022 : 0.04);
-        if (step % 2 === 0) {
-          const bf = bass[(step / 2) % bass.length];
-          if (bf) tone(bf, next, eighth * 1.7, 'triangle', 0.07);
-        }
-        if (noise && step % 2 === 1) {
-          const s = a.createBufferSource(), g = a.createGain();
-          s.buffer = noise; g.gain.value = 0.025; s.connect(g); g.connect(out); s.start(next);
-        }
-        next += eighth; step += 1;
-      }
-    };
-    tick();
-    this.music = { timer: setInterval(tick, 60), out };
-    this.setState({ musicOn: true, track: idx });
-  }
-
-  stopMusic(silent) {
-    if (this.music) {
-      clearInterval(this.music.timer);
-      const out = this.music.out;
-      try { out.gain.setTargetAtTime(0, this.actx.currentTime, 0.05); setTimeout(() => { try { out.disconnect(); } catch (e) {} }, 400); } catch (e) {}
-      this.music = null;
-    }
-    if (!silent || this.state.musicOn) { if (this.state.musicOn) this.setState({ musicOn: false }); }
-  }
-
-  setLang(lang) {
-    try { window.localStorage.setItem('capyDuKy.lang', lang); } catch (e) {}
-    this.ensureAudio();
-    this.setState({ lang, screen: 'home', welcome: '' });
-    setTimeout(() => this.checkCapyDay(), 300);
-  }
-
   pickEvMode(m) {
     this.evOverride = m;
     try { if (m) window.localStorage.setItem('capyDuKy.evMode', m); else window.localStorage.removeItem('capyDuKy.evMode'); } catch (e) {}
@@ -4387,55 +4033,6 @@ class Component extends DCLogic {
   }
 
   onGameOver() { this.setState({ screen: 'over' }); }
-
-  ensureAudio() {
-    if (this.actx) { if (this.actx.state === 'suspended') { try { this.actx.resume(); } catch (e) {} } return; }
-    try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.actx = new AC(); } catch (e) {}
-  }
-
-  sfx(kind) {
-    if (!(this.props.sound ?? true) || this.state.sfxOn === false || !this.actx) return;
-    const notes = {
-      jump: [[520, 820, 0.11]],
-      coin: [[988, 988, 0.06], [1319, 1319, 0.1, 0.06]],
-      stomp: [[320, 110, 0.13]],
-      clang: [[200, 160, 0.08], [150, 120, 0.1, 0.08]],
-      hurt: [[260, 80, 0.3]],
-      bighurt: [[220, 60, 0.45], [180, 50, 0.3, 0.12]],
-      bounce: [[300, 1100, 0.22]],
-      flag: [[660, 660, 0.08], [880, 880, 0.08, 0.08], [1175, 1175, 0.14, 0.16]],
-      win: [[523, 523, 0.1], [659, 659, 0.1, 0.1], [784, 784, 0.1, 0.2], [1047, 1047, 0.3, 0.3]],
-      bump: [[180, 130, 0.07]],
-      appear: [[440, 880, 0.3]],
-      grow: [[392, 392, 0.07], [523, 523, 0.07, 0.07], [659, 659, 0.07, 0.14], [784, 784, 0.12, 0.21]],
-      shrink: [[784, 784, 0.07], [622, 622, 0.07, 0.07], [494, 494, 0.07, 0.14], [330, 330, 0.14, 0.21]],
-      star: [[880, 1760, 0.12], [1047, 2093, 0.12, 0.12], [1319, 2637, 0.18, 0.24]],
-      shoot: [[1100, 600, 0.05]],
-      double: [[988, 988, 0.06], [1319, 1319, 0.06, 0.06], [1568, 1568, 0.12, 0.12]],
-      bow: [[523, 523, 0.06], [784, 784, 0.06, 0.06], [523, 523, 0.06, 0.12], [1047, 1047, 0.14, 0.18]],
-      wings: [[660, 1320, 0.15], [880, 1760, 0.2, 0.12]],
-      flap: [[420, 620, 0.06]],
-      ui: [[660, 660, 0.04]],
-      uiToggle: [[520, 520, 0.04], [780, 780, 0.05, 0.045]],
-      uiOpen: [[440, 440, 0.05], [660, 660, 0.05, 0.05], [880, 880, 0.07, 0.1]],
-      uiBack: [[700, 700, 0.05], [470, 470, 0.07, 0.05]],
-      uiStart: [[523, 523, 0.06], [659, 659, 0.06, 0.06], [784, 784, 0.06, 0.12], [1047, 1047, 0.12, 0.18]]
-    }[kind];
-    if (!notes) return;
-    try {
-      const a = this.actx, t0 = a.currentTime;
-      notes.forEach((n) => {
-        const t = t0 + (n[3] || 0), o = a.createOscillator(), g = a.createGain();
-        o.type = 'square';
-        o.frequency.setValueAtTime(n[0], t);
-        if (n[1] !== n[0]) o.frequency.exponentialRampToValueAtTime(n[1], t + n[2]);
-        g.gain.setValueAtTime(0.05, t);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + n[2]);
-        o.connect(g); g.connect(a.destination);
-        o.start(t); o.stop(t + n[2] + 0.02);
-      });
-    } catch (e) {}
-  }
 
   boot() {
     const P = window.Phaser;
@@ -6264,4 +5861,7 @@ class Component extends DCLogic {
     };
   }
 }
+// methods kept in topic modules (src/game/*.js), attached as if they were written in the class body
+const MIXINS = [AccountMethods, SoundMethods, StorageMethods, I18nMethods];
+for (const M of MIXINS) for (const k of Object.getOwnPropertyNames(M.prototype)) if (k !== 'constructor') Object.defineProperty(Component.prototype, k, Object.getOwnPropertyDescriptor(M.prototype, k));
 export { Component };
