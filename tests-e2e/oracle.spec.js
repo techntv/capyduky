@@ -6,7 +6,7 @@ import { test, expect, preparePage } from './fixtures.js';
 import { openGame } from './helpers.js';
 import { ORACLE_INIT } from './oracle/capture.js';
 import { GROUPS, settle } from './oracle-states.js';
-import { loadRender, toTree, stub, sha1, applyOp } from './oracle/tree.js';
+import { toTree, stub, sha1, applyOp } from './oracle/tree.js';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
@@ -49,7 +49,7 @@ test('view.jsx renders the same trees as x-dc on every snapshot and sc-if varian
     const src = await (await fetch(location.href)).text(), m = /<x-dc(?:\s[^>]*)?>/.exec(src);
     return !!window.__capyLogic && e.html === src.slice(m.index + m[0].length, src.lastIndexOf('</x-dc>'));
   }), { timeout: 15000 }).toBe(true);
-  const render = await loadRender(readFileSync('src/game/view.jsx', 'utf8'));
+  const { render } = (await (await import('vite')).runnerImport('/src/game/view.jsx')).module; // follows the screen imports
   const ops = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e',
     "import { ifOps, legacyTemplate } from './tests-e2e/oracle/xdc-jsdom.js'; process.stdout.write(JSON.stringify(ifOps(legacyTemplate())))"], { encoding: 'utf8' }));
   const files = readdirSync(DIR).filter((f) => f.endsWith('.json.gz')).sort();

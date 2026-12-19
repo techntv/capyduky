@@ -279,7 +279,10 @@ export function compileTemplate(src) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = new URL('..', import.meta.url);
   const out = compileTemplate(extractTemplate(readFileSync(new URL('legacy/index.html', root), 'utf8')));
-  writeFileSync(new URL('src/game/view.jsx', root), out.code);
+  const view = new URL('src/game/view.jsx', root);
+  // view.jsx was split into src/game/screens/ by hand; regenerating would undo that
+  if (!readFileSync(view, 'utf8').startsWith('// GENERATED')) throw new Error('src/game/view.jsx is maintained by hand now; not overwriting it');
+  writeFileSync(view, out.code);
   writeFileSync(new URL('public/game.css', root), out.css);
   console.log(`view.jsx ${out.code.length} chars, game.css ${out.css.length} chars`);
   for (const h of out.headTags) console.log('helmet tag (not rendered):', h);
