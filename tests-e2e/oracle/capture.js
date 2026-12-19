@@ -1,7 +1,8 @@
 // Browser-side helpers for the template oracle (installed with page.addInitScript, test-only; the page is untouched).
 // - captures the live game instance by wrapping the x-dc Logic class's renderVals
-// - snapshot(): renderVals() as JSON, every function replaced by a tagged stub {__fn: "<key path>"}
+// - snapshot(): { ...props, ...renderVals() } as JSON, every function replaced by a tagged stub {__fn: "<key path>"}
 // - renderTree(vals): x-dc's compiled template (registry entry tpl) applied to a snapshot, as a plain JSON tree
+//   (same rules as tree.js toTree; data-dc-tpl dropped)
 export const ORACLE_INIT = () => {
   const iv = setInterval(() => {
     const r = window.__dcRegistry; const e = r && (typeof r.get === 'function' ? r.get('Root') : r.Root);
@@ -24,7 +25,8 @@ export const ORACLE_INIT = () => {
         if (Array.isArray(v)) return v.map((x, i) => walk(x, path + '[' + i + ']'));
         const o = {}; for (const k of Object.keys(v)) o[k] = walk(v[k], path ? path + '.' + k : k); return o;
       };
-      return walk(window.__capyLogic.renderVals(), '');
+      const l = window.__capyLogic; // the host renders tpl({ ...props, ...renderVals() }); logic.props is that props object
+      return walk({ ...(l.props || {}), ...(l.renderVals() || {}) }, '');
     },
     renderTree(snap) {
       const stub = (v) => {
@@ -41,6 +43,7 @@ export const ORACLE_INIT = () => {
         if (!isEl(n)) return { __obj: Object.keys(n).join(',') };
         const props = {}; let children = [];
         for (const [k, v] of Object.entries(n.props || {})) {
+          if (k === 'data-dc-tpl') continue;
           if (k === 'children') children = tree(Array.isArray(v) ? v : [v]);
           else if (typeof v === 'function') props[k] = v.__stub ? '@' + v.__stub : '@fn';
           else if (v && typeof v === 'object' && !isEl(v)) props[k] = JSON.parse(JSON.stringify(v));

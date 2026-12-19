@@ -10,7 +10,7 @@ import { createRooms } from '../lib/rooms.js';
 
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const VERCEL_JSON = fileURLToPath(new URL('../vercel.json', import.meta.url));
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css; charset=utf-8' };
 // the catch-all header rule from a vercel.json, so local testing hits the same CSP as that deployment
 async function securityHeaders(file) {
   return JSON.parse(await readFile(file, 'utf8')).headers?.find((h) => h.source === '/(.*)')?.headers || [];
