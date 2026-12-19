@@ -9,15 +9,17 @@ const REF = (process.env.TARGET || 'dist') === 'ref';
 // the reference's x-dc template keeps onClick="{{ … }}" placeholders, which Chromium reports; the React build has none
 export const KNOWN_CSP = Number(process.env.KNOWN_CSP ?? (REF ? 3 : 0));
 
-export async function preparePage(page) {
+// seed: a second player in the same test needs its own, or both pages build the same shim clientId (seeded
+// Math.random + frozen clock) and the server sees one player
+export async function preparePage(page, { seed = 0x9e3779b9 } = {}) {
   await page.routeFromHAR(HAR, { url: CDN, update: !!process.env.RECORD_HAR, notFound: process.env.RECORD_HAR ? 'fallback' : 'abort' });
   if (!process.env.NO_CLOCK) await page.clock.install({ time: new Date(FIXED_TIME) });
-  await page.addInitScript(() => {
-    let a = 0x9e3779b9; // mulberry32: same sequence on every run
+  await page.addInitScript((seed) => {
+    let a = seed; // mulberry32: same sequence on every run
     Math.random = () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     window.__csp = [];
     new ReportingObserver((rs) => { for (const r of rs) window.__csp.push(r.body.effectiveDirective + ' ' + (r.body.blockedURL || 'inline')); }, { types: ['csp-violation'], buffered: true }).observe();
-  });
+  }, seed);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const cdnHits = [];

@@ -7,7 +7,7 @@ import { toMenu, enterLand } from './helpers.js';
 test('pnpm dev: create an account and see another player online', async ({ page, browser }) => {
   await preparePage(page);
   await toMenu(page, 'DevA');
-  const ctx = await browser.newContext(); const b = await ctx.newPage(); await preparePage(b);
+  const ctx = await browser.newContext(); const b = await ctx.newPage(); await preparePage(b, { seed: 2 });
   await toMenu(b, 'DevB');
   const peers = [];
   page.on('websocket', (ws) => ws.on('framereceived', (f) => { try { const m = JSON.parse(f.payload); if (m.t === 'peers') peers.push(m.peers.length); } catch {} }));

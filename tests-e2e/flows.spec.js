@@ -16,7 +16,7 @@ test('account created in one browser signs in from another', async ({ page, brow
   const name = await createAccount(page, 'FlowTwo');
   const ctx = await browser.newContext();
   const other = await ctx.newPage();
-  await preparePage(other);
+  await preparePage(other, { seed: 2 });
   await openGame(other);
   await signIn(other, name);
   await expect(other.getByRole('button', { name: /English/ })).toBeVisible();
@@ -41,7 +41,7 @@ test('Play online: two players see each other move', async ({ page, browser, wat
   await toMenu(page, 'OnlineA');
   const ctx = await browser.newContext();
   const b = await ctx.newPage();
-  await preparePage(b);
+  await preparePage(b, { seed: 2 });
   const framesB = presenceFrames(b);
   await toMenu(b, 'OnlineB');
   for (const p of [page, b]) {
@@ -87,7 +87,7 @@ test('a gift sent by one player reaches the other live', async ({ page, browser,
   await toMenu(page, 'GiftA');
   const ctx = await browser.newContext();
   const b = await ctx.newPage();
-  await preparePage(b);
+  await preparePage(b, { seed: 2 });
   await toMenu(b, 'GiftB');
   // B listens the way the tea shop does (tyGifts where to == me); A sends through the same db API
   await b.evaluate(async () => {

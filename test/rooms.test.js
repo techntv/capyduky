@@ -30,10 +30,21 @@ test('same-instance players see each other, a rejoin replaces, no publish when a
 test('a dropped socket stays visible for the grace period, then goes', async () => {
   const { mk, client, ids, adv } = setup();
   const R = mk('A'), a = client('a'), b = client('b');
-  R.join('r', a); R.join('r', b); R.drop('b');
+  R.join('r', a); R.join('r', b); R.drop('b', b.send);
   adv(9000); R.tick(); assert.deepEqual(ids(a), ['a', 'b']);
-  R.join('r', client('b')); adv(2000); R.tick(); assert.deepEqual(ids(a), ['a', 'b']); // came back in time
-  R.drop('b'); adv(10001); R.tick(); assert.deepEqual(ids(a), ['a']);
+  const b2 = client('b'); R.join('r', b2); adv(2000); R.tick(); assert.deepEqual(ids(a), ['a', 'b']); // came back in time
+  R.drop('b', b2.send); adv(10001); R.tick(); assert.deepEqual(ids(a), ['a']);
+});
+
+test('a late close of an old socket does not drop the same player\'s newer join', async () => {
+  const { mk, client, ids, adv } = setup();
+  const R = mk('A'), a = client('a'), oldB = client('b'), newB = client('b');
+  R.join('r', a); R.join('r', oldB);
+  R.join('r', newB); // the shim reconnected (same clientId) before the server saw the old socket close
+  R.drop('b', oldB.send);
+  adv(10001); R.tick(); await flush();
+  assert.deepEqual(ids(a), ['a', 'b']);
+  assert.deepEqual(ids(newB), ['a', 'b']);
 });
 
 test('two server copies see each other through the bus, and drop a silent copy', async () => {
