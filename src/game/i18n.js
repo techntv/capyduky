@@ -6,7 +6,6 @@ export function installI18n() {
   this.L = (vi, en) => (this.state.lang === 'en' ? en : vi);
   this.nm = (o) => (o ? (this.state.lang === 'en' && o.en ? o.en : o.name) : '');
   this.monName = (lvl) => (this.state.lang === 'en' ? this.mMonstersEn : this.mMonsters)[lvl - 1];
-
 }
 
 export class I18nMethods {

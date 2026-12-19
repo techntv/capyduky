@@ -1,4 +1,4 @@
-// Runs the game's real account code (pulled from src/game/Component.js) + the real shim against the dev server.
+// Runs the game's real account code (pulled from src/game/accounts.js) + the real shim against the dev server.
 import { test, beforeAll as before, afterAll as after } from 'vitest';
 import assert from 'node:assert/strict';
 import { startDev } from '../dev/server.mjs';

@@ -72,7 +72,6 @@ export function installOnline() {
   this.useVi = () => { try { window.localStorage.setItem('capyDuKy.lang', 'vi'); } catch (e) {} this.setState({ lang: 'vi' }); };
   this.useEn = () => { try { window.localStorage.setItem('capyDuKy.lang', 'en'); } catch (e) {} this.setState({ lang: 'en' }); };
   this.pickEn = () => this.setLang('en');
-
 }
 
 export class OnlineMethods {
