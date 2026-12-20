@@ -19,11 +19,14 @@ export function stub(v) {
 
 // React nodes → plain JSON tree (capture.js renderTree rules; data-dc-tpl is dropped on both sides)
 const isEl = (v) => v && typeof v === 'object' && v.$$typeof;
+// elements added after the port (x-dc's template never had them): left out so the rest still has to match
+const ADDED = /\bhome-music\b/;
 export function toTree(n) {
   if (n == null || typeof n === 'boolean') return null;
   if (typeof n !== 'object') return String(n);
   if (Array.isArray(n)) return n.map(toTree).filter((x) => x !== null);
   if (!isEl(n)) return { __obj: Object.keys(n).join(',') };
+  if (ADDED.test(n.props?.className || '')) return null;
   const props = {};
   let children = [];
   for (const [k, v] of Object.entries(n.props || {})) {

@@ -250,6 +250,15 @@ export function Menu(v, host) {
               </svg>
             </button>
             {"\n        "}
+            {/* music on/off right on the home screen (the same toggle as in a land) */}
+            <button key="6" type="button" aria-label={v.musicOn ? v.T?.k85 : v.T?.k86} title={v.musicOn ? v.T?.k85 : v.T?.k86} aria-pressed={v.musicOn} className="capy-btn home-music" onClick={v.toggleMusic} style={{ position: "absolute", top: "144px", right: "16px", zIndex: "3", width: "52px", height: "52px", display: "flex", alignItems: "center", justifyContent: "center", padding: "0", background: "#fff8ec", color: "#3b2a52", border: "3px solid #3b2a52", borderRadius: "14px", boxShadow: "0 5px 0 #c9b6ff" }}>
+              <svg key="0" width="26" height="26" viewBox="0 0 8 8" shapeRendering="crispEdges" aria-hidden="true">
+                <path key="0" d="M0 3h2v2h-2zM2 2h1v4h-1zM3 1h1v6h-1z" fill="#3b2a52" />
+                {v.musicOn
+                  ? <path key="1" d="M5 3h1v2h-1zM6 1h1v1h-1zM7 2h1v4h-1zM6 6h1v1h-1z" fill="#ff7aa2" />
+                  : <path key="2" d="M5 2h1v1h-1zM7 2h1v1h-1zM6 3h1v2h-1zM5 5h1v1h-1zM7 5h1v1h-1z" fill="#9b84e8" />}
+              </svg>
+            </button>
             <div key="7" role="group" aria-label="Ngôn ngữ / Language" style={{ position: "absolute", top: "16px", right: "16px", zIndex: "3", display: "flex", alignItems: "center", gap: "8px", padding: "6px 8px", background: "#fff8ec", border: "3px solid #3b2a52", borderRadius: "14px", boxShadow: "0 5px 0 #c9b6ff" }}>
               {"\n          "}
               <svg key="1" width="26" height="26" viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true">

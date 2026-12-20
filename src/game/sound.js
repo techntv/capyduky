@@ -9,7 +9,8 @@ export function installSound() {
   this.sfxOnFn = () => { this.setState({ sfxOn: true }); setTimeout(() => this.sfx('ui'), 0); };
   this.sfxOffFn = () => this.setState({ sfxOn: false });
   this.toggleMusic = () => { this.ensureAudio(); if (this.state.musicOn) this.stopMusic(); else this.playTrack(typeof this.state.track === 'number' ? this.state.track : this.firstTrack()); };
-  this.firstTrack = () => { const ev = this.eventKey(); const i = this.tracks.findIndex((t) => t.ev && t.ev === ev); return i >= 0 ? i : this.randomTrackIndex(); };
+  // a random song of the current event (Christmas has several), else any song
+  this.firstTrack = () => { const ev = this.eventKey(); const evs = this.visibleTracks().filter((i) => this.tracks[i].ev); return evs.length ? evs[Math.floor(Math.random() * evs.length)] : this.randomTrackIndex(); };
   this.randomTrack = () => { this.ensureAudio(); this.playTrack(this.randomTrackIndex()); };
   this.tracks = [
     { name: 'Rừng nấm vui vẻ', en: 'Happy Mushroom Forest', mood: 'tươi vui', moodEn: 'cheerful', bpm: 132, lead: 'square', mel: 'E5 G5 C6 G5 A5 G5 E5 - F5 A5 C6 A5 G5 E5 C5 - D5 F5 A5 F5 E5 G5 C6 E5 D5 C5 D5 E5 C5 - - -', bass: 'C3 C3 F3 F3 C3 C3 G3 G3 D3 D3 C3 C3 G2 G2 C3 C3' },
@@ -20,11 +21,16 @@ export function installSound() {
     { ev: 'tet', name: 'Xuân về', en: 'Spring Is Here', mood: 'nhạc Tết', moodEn: 'Lunar New Year', bpm: 120, lead: 'square', mel: 'G5 A5 B5 D6 B5 A5 G5 - E5 G5 A5 B5 A5 G5 E5 - D5 E5 G5 A5 B5 D6 E6 D6 B5 A5 G5 A5 G5 - - -', bass: 'G2 G2 D3 D3 E3 E3 D3 D3 C3 C3 G2 G2 D3 D3 G2 G2' },
     { ev: 'trungthu', name: 'Đêm trăng rằm', en: 'Full Moon Night', mood: 'nhạc Trung Thu', moodEn: 'Mid-Autumn', bpm: 110, lead: 'triangle', mel: 'C5 D5 E5 G5 A5 G5 E5 - D5 E5 G5 E5 D5 C5 A4 - C5 D5 E5 G5 A5 C6 A5 G5 E5 D5 C5 D5 C5 - - -', bass: 'C3 C3 A2 A2 F2 F2 G2 G2 C3 C3 A2 A2 F2 F2 C3 C3' },
     { ev: 'halloween', name: 'Bí ngô ma quái', en: 'Spooky Pumpkins', mood: 'nhạc Halloween', moodEn: 'Halloween', bpm: 100, lead: 'square', mel: 'E5 - G5 F#5 E5 - B4 - C5 - E5 D#5 E5 - - - E5 G5 B5 A5 G5 F#5 E5 D#5 E5 - B4 - E5 - - -', bass: 'E2 E2 E2 E2 C3 C3 B2 B2 E2 E2 E2 E2 A2 A2 B2 B2' },
-    { ev: 'xmas', name: 'Tuyết rơi', en: 'Snowfall', mood: 'nhạc Giáng Sinh', moodEn: 'Christmas', bpm: 140, lead: 'square', mel: 'C6 B5 A5 G5 A5 B5 C6 - G5 A5 B5 C6 D6 C6 B5 - A5 B5 C6 A5 G5 E5 F5 G5 C6 B5 A5 B5 C6 - - -', bass: 'C3 C3 G2 G2 A2 A2 E2 E2 F2 F2 C3 C3 G2 G2 C3 C3' },
+    { ev: 'xmas', name: 'Tuyết rơi', en: 'Snowfall', mood: 'nhạc Giáng Sinh', moodEn: 'Christmas', bpm: 116, lead: 'square', mel: 'C6 B5 A5 G5 A5 B5 C6 - G5 A5 B5 C6 D6 C6 B5 - A5 B5 C6 A5 G5 E5 F5 G5 C6 B5 A5 B5 C6 - - -', bass: 'C3 C3 G2 G2 A2 A2 E2 E2 F2 F2 C3 C3 G2 G2 C3 C3' },
     { ev: 'patin', name: 'Lướt patin', en: 'Skate park', mood: 'nhạc trượt patin', moodEn: 'roller skating', bpm: 164, lead: 'square', mel: 'E5 G5 A5 B5 A5 G5 E5 - D5 E5 G5 A5 G5 E5 D5 - E5 G5 A5 B5 D6 B5 A5 G5 A5 G5 E5 D5 E5 - - -', bass: 'E3 E3 A2 A2 D3 D3 G2 G2 E3 E3 A2 A2 B2 B2 E3 E3' },
     { ev: 'sleep', name: 'Ru ngủ', en: 'Lullaby', mood: 'nhạc ru ngủ', moodEn: 'lullaby', bpm: 84, lead: 'sine', mel: 'E5 - G5 - C6 - B5 A5 G5 - E5 - G5 - - - F5 - A5 - D6 - C6 B5 A5 - F5 - G5 - - -', bass: 'C3 C3 G2 G2 A2 A2 E2 E2 F2 F2 C3 C3 D3 D3 G2 G2' },
     { ev: 'choco', name: 'Sô-cô-la ngọt ngào', en: 'Sweet chocolate', mood: 'nhạc sô-cô-la', moodEn: 'chocolate', bpm: 124, lead: 'triangle', mel: 'G5 E5 C5 E5 G5 A5 G5 - F5 D5 B4 D5 F5 G5 F5 - E5 G5 C6 B5 A5 F5 D5 - C5 E5 G5 E5 C5 - - -', bass: 'C3 C3 A2 A2 D3 D3 G2 G2 C3 C3 F2 F2 G2 G2 C3 C3' },
     { ev: 'bday', name: 'Tiệc sinh nhật Capy', en: "Capy's party", mood: 'nhạc sinh nhật', moodEn: 'birthday', bpm: 150, lead: 'square', mel: 'C5 E5 G5 C6 B5 G5 A5 - F5 A5 C6 F6 E6 C6 D6 - G5 B5 D6 G6 F6 D6 E6 C6 A5 C6 F6 E6 D6 B5 C6 -', bass: 'C3 C3 F2 F2 G2 G2 C3 C3 F2 F2 C3 C3 G2 G2 C3 C3' },
+    // public-domain carols, for the Christmas event (legato: a '-' after a note holds it instead of resting)
+    { ev: 'xmas', name: 'Leng keng', en: 'Jingle Bells', mood: 'nhạc Giáng Sinh', moodEn: 'Christmas', bpm: 112, legato: true, lead: 'square', mel: 'E5 - E5 - E5 - - - E5 - E5 - E5 - - - E5 - G5 - C5 - - D5 E5 - - - - - - - F5 - F5 - F5 - - F5 F5 - E5 - E5 - E5 E5 E5 - D5 - D5 - E5 - D5 - - - G5 - - - E5 - E5 - E5 - - - E5 - E5 - E5 - - - E5 - G5 - C5 - - D5 E5 - - - - - - - F5 - F5 - F5 - F5 - F5 - E5 - E5 - E5 E5 G5 - G5 - F5 - D5 - C5 - - - - - - -', bass: 'C3 G2 C3 G2 C3 G2 C3 G2 C3 G2 C3 G2 C3 G2 C3 G2 F2 C3 F2 C3 C3 G2 C3 G2 D3 A2 D3 A2 G2 D3 G2 D3 C3 G2 C3 G2 C3 G2 C3 G2 C3 G2 C3 G2 C3 G2 C3 G2 F2 C3 F2 C3 C3 G2 C3 G2 G2 D3 G2 D3 C3 G2 C3 G2' },
+    { ev: 'xmas', name: 'Chúc mừng Giáng Sinh', en: 'We Wish You a Merry Christmas', mood: 'nhạc Giáng Sinh', moodEn: 'Christmas', bpm: 116, legato: true, lead: 'square', mel: '- - - - D5 - G5 - G5 A5 G5 F#5 E5 - E5 - E5 - A5 - A5 B5 A5 G5 F#5 - D5 - D5 - B5 - B5 C6 B5 A5 G5 - E5 - D5 D5 E5 - A5 - F#5 - G5 - - - - -', bass: '- - D3 G2 D3 B2 C3 G2 C3 A2 E3 A2 D3 A2 D3 B2 F#2 B2 E3 B2 C3 D3 A2 D3 G2 D3 G2' },
+    { ev: 'xmas', name: 'Trang hoàng nhà cửa', en: 'Deck the Halls', mood: 'nhạc Giáng Sinh', moodEn: 'Christmas', bpm: 108, legato: true, lead: 'triangle', mel: 'G5 - - F5 E5 - D5 - C5 - D5 - E5 - C5 - D5 E5 F5 D5 E5 - - D5 C5 - B4 - C5 - - - D5 - - E5 F5 - D5 - E5 - - F5 G5 - D5 - E5 F#5 G5 - A5 B5 C6 - B5 - A5 - G5 - - - G5 - - F5 E5 - D5 - C5 - D5 - E5 - C5 - A5 A5 A5 A5 G5 - - F5 E5 - D5 - C5 - - -', bass: 'C3 G2 C3 G2 C3 G2 C3 G2 G2 D3 G2 D3 G2 G2 C3 C3 G2 D3 G2 D3 C3 G2 C3 G2 D3 A2 D3 A2 G2 D3 G2 D3 C3 G2 C3 G2 C3 G2 C3 G2 F2 C3 F2 C3 G2 G2 C3 C3' },
+    { ev: 'xmas', name: 'Đêm thánh vô cùng', en: 'Silent Night', mood: 'nhạc Giáng Sinh', moodEn: 'Christmas', bpm: 66, legato: true, lead: 'sine', mel: 'G5 - - A5 G5 - E5 - - - - - G5 - - A5 G5 - E5 - - - - - D6 - - - D6 - B5 - - - - - C6 - - - C6 - G5 - - - - - A5 - - - A5 - C6 - - B5 A5 - G5 - - A5 G5 - E5 - - - - - A5 - - - A5 - C6 - - B5 A5 - G5 - - A5 G5 - E5 - - - - - D6 - - - D6 - F6 - - D6 B5 - C6 - - - - - E6 - - - - - C6 - G5 - E5 - G5 - - F5 D5 - C5 - - - - - - - - - - -', bass: 'C3 G2 C3 C3 G2 C3 C3 G2 C3 C3 G2 C3 G2 D3 G2 G2 D3 G2 C3 G2 C3 C3 G2 C3 F2 C3 F2 F2 C3 F2 C3 G2 C3 C3 G2 C3 F2 C3 F2 F2 C3 F2 C3 G2 C3 C3 G2 C3 G2 D3 G2 G2 D3 G2 C3 G2 C3 C3 G2 C3 C3 G2 C3 G2 D3 G2 C3 G2 C3 C3 G2 C3' },
   ];
   this.trackPicks = this.tracks.map((t, i) => () => { this.ensureAudio(); this.playTrack(i); });
 }
@@ -56,7 +62,10 @@ export class SoundMethods {
     const a = this.actx;
     if (!a) return;
     const tr = this.tracks[idx];
-    const mel = tr.mel.split(' ').map((t) => this.noteFreq(t));
+    const toks = tr.mel.split(' ');
+    const mel = toks.map((t) => this.noteFreq(t));
+    // how many eighths each note lasts: 1, or with legato the note plus the '-' after it
+    const len = toks.map((t, i) => { let n = 1; while (tr.legato && toks[i + n] === '-') n += 1; return n; });
     const bass = tr.bass.split(' ').map((t) => this.noteFreq(t));
     const eighth = 60 / tr.bpm / 2;
     const out = a.createGain();
@@ -80,7 +89,7 @@ export class SoundMethods {
     const tick = () => {
       while (next < a.currentTime + 0.3) {
         const f = mel[step % mel.length];
-        if (f) tone(f, next, eighth * 0.9, tr.lead, tr.lead === 'square' ? 0.022 : 0.04);
+        if (f) tone(f, next, eighth * 0.9 * len[step % mel.length], tr.lead, tr.lead === 'square' ? 0.022 : 0.04);
         if (step % 2 === 0) {
           const bf = bass[(step / 2) % bass.length];
           if (bf) tone(bf, next, eighth * 1.7, 'triangle', 0.07);

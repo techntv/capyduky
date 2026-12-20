@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { installI18n } from '../src/game/i18n.js';
 import { StorageMethods } from '../src/game/storage.js';
 import { mixin } from '../src/game/mixin.js';
+import { installSound, SoundMethods } from '../src/game/sound.js';
 import { browser, fakeStorage, gameAccounts } from './_browser.js';
 
 // a bare game object: the module's methods plus the setState the game gets from DCLogic
@@ -26,6 +27,20 @@ test('L() and nm() follow the language in state', () => {
   assert.equal(g.nm({ name: 'Cánh', en: 'Wings' }), 'Wings');
   assert.equal(g.nm({ name: 'Cánh' }), 'Cánh'); // no English name: falls back
   assert.ok(Object.values(g.TT).every((p) => Array.isArray(p) && p.length === 2));
+});
+
+test('every song parses, keeps the bass in step, and Christmas has several', () => {
+  const g = game({}, SoundMethods);
+  installSound.call(g);
+  for (const t of g.tracks) {
+    const mel = t.mel.split(' '), bass = t.bass.split(' ');
+    assert.equal(mel.length, bass.length * 2, t.en);
+    for (const tok of [...mel, ...bass]) assert.ok(tok === '-' || g.noteFreq(tok) > 0, `${t.en}: ${tok}`);
+  }
+  g.eventKey = () => 'xmas';
+  const xmas = g.visibleTracks().filter((i) => g.tracks[i].ev === 'xmas');
+  assert.equal(xmas.length, 5);
+  for (let n = 0; n < 20; n++) assert.ok(xmas.includes(g.firstTrack()));
 });
 
 test('saveJSON/loadJSON round-trip and keep defaults for missing keys', () => {
