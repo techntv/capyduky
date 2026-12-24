@@ -194,6 +194,9 @@ importers:
         specifier: ^8.18.0
         version: 8.23.3
     devDependencies:
+      '@electric-sql/pglite':
+        specifier: 0.6.4
+        version: 0.6.4
       '@playwright/test':
         specifier: 1.66.1
         version: 1.66.1
@@ -211,6 +214,9 @@ importers:
         version: 5.1.2(jsdom@31.3.0(@noble/hashes@1.8.2))(vite@8.4.4)
 
 packages:
+
+  '@electric-sql/pglite@0.6.4':
+    resolution: {integrity: sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ==}
 
   '@exodus/bytes@1.16.0':
     resolution: {integrity: sha512-IcpW84uEn3N7ETtNZMlxKhfl6Pec8rUNGOTBtWbK1FKhJxIFAptZyVrvVRVBimAJxJCgc3PxepxkdWWG4DVzfA==}
@@ -1136,6 +1142,8 @@ packages:
     resolution: {integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==}
 
 snapshots:
+
+  '@electric-sql/pglite@0.6.4': {}
 
   '@exodus/bytes@1.16.0(@noble/hashes@1.8.2)':
     optionalDependencies:

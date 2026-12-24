@@ -62,10 +62,10 @@ async function send(base, method, path, type, body) {
 }
 
 // default target: a real dev server over HTTP. makeTarget() can return another { send, close } (e.g. supertest).
-async function devTarget() {
-  const dev = await startDev({ store: memoryStore(), bus: memoryBus() });
+export async function devTarget(store = memoryStore(), onClose = () => {}) {
+  const dev = await startDev({ store, bus: memoryBus() });
   const base = 'http://localhost:' + dev.port;
-  return { send: (...a) => send(base, ...a), close: () => dev.close() };
+  return { send: (...a) => send(base, ...a), close: async () => { await dev.close(); await onClose(); } };
 }
 
 export async function runAll(makeTarget = devTarget) {

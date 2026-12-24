@@ -17,7 +17,7 @@ The original Claude artifact game, served from Vercel with its online features (
 | `index.html`, `src/` | The game: `src/game/Component.js` (game class, verbatim), `src/game/view.jsx` (generated screens), `src/dc.js` (the state host it ran on, ported to React) |
 | `public/` | Copied as-is into the build: `claude-shim.js` and the CSS |
 | `api/rest.js`, `api/ws.js` | Vercel functions: the Express + helmet API (`/api/db`, `/api/login`, routed by `vercel.json` rewrites) and the WebSocket rooms/gifts |
-| `lib/` | Express app (`app.js`), store (memory / Neon), bus (memory / Redis), rooms, validation, rate limits |
+| `lib/` | Express app (`app.js`), store (memory / Neon, see **Database tables**), the table registry (`tables.js`) and copy/check tools (`db-sync.js`), bus (memory / Redis), rooms, validation, rate limits |
 | `dev/server.mjs` | Local server: same API + WebSocket on one port, in memory |
 | `test/` | Vitest suite (`pnpm test`): API golden responses, the real shim and the game's real login code against the dev server |
 | `tests-e2e/` | Playwright parity suite (`pnpm e2e`) against `.reference/` (`pnpm ref:build`), and the read-only `pnpm smoke` for deployments |
@@ -91,6 +91,61 @@ On claude.ai the shim does nothing (the real `window.claude` exists) and the acc
 - **Framing:** `frame-ancestors 'none'`, so no other site can embed the game.
 - **Expected browser reports:** none. The parity tests fail on any CSP report or `404`.
 
+## Database tables
+
+The game reads and writes Firestore-style docs. On Neon they live in the `docs` table, and are moving to one table per kind of record:
+
+| Table | Game collection | Columns (besides `id`, `t`, `created_t`, `t_in_data`, `extra`) |
+|---|---|---|
+| `accounts` | `capyAccounts` | `name`, `pw_hash`, `save` (jsonb), `saved_at` |
+| `shops` | `tyShops` | `owner_name`, `rebirths`, `owned` (jsonb), `total` |
+| `gifts` | `tyGifts` | `to_id`, `from_id`, `from_name`, `amount` (100, 1000 or 2000) |
+| `studio_games` | `stGames` | `name`, `mode`, `cells` (jsonb), `author_id`, `author_name`, `plays`, `likes` |
+| `studio_comments` | `stComments` | `game_id`, `author_id`, `author_name`, `text` (500 characters at most) |
+
+- `lib/tables.js` holds the field-to-column rules. A value that doesn't fit its column (wrong type, too big, failed check) and any unknown field is kept in `extra`, so every doc comes back exactly as written.
+- `t` (the doc's time) and `created_t` (first seen; for copied rows, the last save before the copy) are whole milliseconds, like `docs.t`.
+- For readable dates, query the views: `accounts_v`, `shops_v`, `gifts_v`, `studio_games_v` and `studio_comments_v` add `updated_at` and `created_at`.
+- `t_in_data` says whether the doc itself contained `t`.
+
+**`DB_MODE`** (a Vercel environment variable, set per environment) picks what the store does:
+
+| `DB_MODE` | Writes | Reads |
+|---|---|---|
+| `docs` (default) | `docs` only (as before) | `docs` |
+| `shadow` | `docs` and the table, in one statement; if the table half fails the save still goes to `docs` and a `shadow-skip` line is logged | `docs` |
+| `tables` | the table and `docs`, in one statement | the table |
+
+**`scripts/db-sync.mjs`** checks and fixes the copies. It reads `DATABASE_URL` from an env file you pass with `node --env-file=...`, and never prints it.
+- `copy`: fills in table rows that are missing. It never overwrites, so it's safe while the shadow build runs.
+- `check`: read-only. Compares both sides id by id, and also lists orphan comments, duplicate account names and table sizes. Exits 1 on any missing or different row.
+- `repair --from docs|tables`: makes the other side match. Use `docs` while in shadow mode, and `tables` after the switch.
+- `compare-reads`: runs the game's four list reads and random gets in both modes and diffs them.
+- `stress`: parallel updates. It only runs on the test branch.
+
+`node scripts/migrate.mjs --tables` creates the tables up front; the shadow and tables modes also create them on first use.
+
+**Rollback:**
+- In shadow: redeploy the previous build; `docs` is still the truth. Before going forward again, run `copy`, then `repair --from docs`, then `check`.
+- In tables: set `DB_MODE=shadow` and redeploy. `docs` was kept current in the same statements.
+
+**Previews must point at a Neon branch.** Today every preview shares the production database. Before deploying a preview with `DB_MODE=shadow` or `tables`:
+1. Create a Neon branch named `redesign-test`.
+2. On the branch only, run:
+   ```sql
+   create table if not exists db_guard(name text primary key);
+   ```
+   ```sql
+   insert into db_guard values ('redesign-test');
+   ```
+3. Point both `DATABASE_URL` and `POSTGRES_URL` for **Preview** at the branch.
+
+A preview in those modes refuses to start (every request fails) when the `db_guard` row is missing, so it can never write to production.
+
+**Behaviour changes:**
+- Responses from Postgres return object keys in jsonb's order. The content is the same.
+- List results with equal `t`, and lists without `orderBy`, are now ordered by `id` in every store (memory included). Before, their order was arbitrary.
+
 ## Known risks / follow-ups
 
 - **Accounts are protected by their hash.** An existing account can only be overwritten by a request that carries its stored password hash (the game's autosave always does), the hash is never sent to a browser, accounts can't be listed, and nothing but received gifts can be deleted. The hash is a single SHA-256 and works as the password itself, so keep the database private.
@@ -105,3 +160,5 @@ On claude.ai the shim does nothing (the real `window.claude` exists) and the acc
 ```bash
 pg_dump "$DATABASE_URL" > capy-backup.sql
 ```
+
+This covers `docs` and the per-kind tables alike.
