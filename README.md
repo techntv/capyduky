@@ -129,18 +129,18 @@ The game reads and writes Firestore-style docs. On Neon they live in the `docs` 
 - In shadow: redeploy the previous build; `docs` is still the truth. Before going forward again, run `copy`, then `repair --from docs`, then `check`.
 - In tables: set `DB_MODE=shadow` and redeploy. `docs` was kept current in the same statements.
 
-**Previews must point at a Neon branch.** Today every preview shares the production database. Before deploying a preview with `DB_MODE=shadow` or `tables`:
-1. Create a Neon branch named `redesign-test`.
-2. On the branch only, run:
+**Previews never touch live players.** Vercel gives Preview and Production the same `DATABASE_URL` and Redis, so a preview ignores that URL. It uses only `PREVIEW_DATABASE_URL` (without it: memory, so nothing is kept), and its rooms and gifts have their own `preview:` names in Redis. To set up the preview database:
+1. Create a Neon branch for it.
+2. On that branch only, never on production, add the marker row:
    ```sql
    create table if not exists db_guard(name text primary key);
    ```
    ```sql
    insert into db_guard values ('redesign-test');
    ```
-3. Point both `DATABASE_URL` and `POSTGRES_URL` for **Preview** at the branch.
+3. In Vercel, for **Preview** only, set `PREVIEW_DATABASE_URL` to the branch's connection string and `DB_MODE` to the mode to try.
 
-A preview in those modes refuses to start (every request fails) when the `db_guard` row is missing, so it can never write to production.
+In the `shadow` and `tables` modes a preview refuses to start (every request fails) when the marker row is missing.
 
 **Behaviour changes:**
 - Responses from Postgres return object keys in jsonb's order. The content is the same.

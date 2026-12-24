@@ -1,9 +1,12 @@
 // Copy, check and repair the per-kind tables against docs (see README "Database tables").
 // The database URL comes only from the environment and is never printed.
 // Usage: node --env-file=<your env file> scripts/db-sync.mjs copy | check | repair --from docs|tables | compare-reads | stress
+import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { neon } from '@neondatabase/serverless';
 import { copy, check, repair, compareReads, stress } from '../lib/db-sync.js';
 
+// Node gives each address 250 ms to connect; Neon in another region can take longer
+setDefaultAutoSelectFamilyAttemptTimeout(5000);
 const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 const [cmd, ...rest] = process.argv.slice(2);
 const from = rest.includes('--from') ? rest[rest.indexOf('--from') + 1] : undefined;
